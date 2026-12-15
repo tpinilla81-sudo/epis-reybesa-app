@@ -21,6 +21,13 @@ type SimboloCatalogo = {
   customImageUrl?: string;
 };
 
+interface EpisAppClientProps {
+  initialMeta?: unknown;
+  initialEpiTypes?: unknown;
+  initialOperations?: unknown;
+  initialIncidents?: unknown;
+}
+
 const SIMBOLOS_INICIALES: SimboloCatalogo[] = [
   { slug: 'calzado', name: 'Calzado Seguridad' },
   { slug: 'guantes', name: 'Guantes' },
@@ -262,8 +269,8 @@ const OPERATIVAS_INICIALES: Operativa[] = [
   },
 ];
 
-const STORAGE_OPS_KEY = 'reybesa_epis_ops_v3';
-const STORAGE_SIMBOLOS_KEY = 'reybesa_epis_simbolos_v3';
+const STORAGE_OPS_KEY = 'reybesa_epis_ops_v4';
+const STORAGE_SIMBOLOS_KEY = 'reybesa_epis_simbolos_v4';
 
 function LogoReybesa() {
   return (
@@ -464,7 +471,7 @@ function DibujoEpi({ slug, customImageUrl }: { slug: string; customImageUrl?: st
   }
 }
 
-export default function EpisAppClient() {
+export default function EpisAppClient(_props: EpisAppClientProps) {
   const [modo, setModo] = useState<'consulta' | 'actualizar'>('consulta');
   const [operativas, setOperativas] = useState<Operativa[]>(OPERATIVAS_INICIALES);
   const [simbolos, setSimbolos] = useState<SimboloCatalogo[]>(SIMBOLOS_INICIALES);
