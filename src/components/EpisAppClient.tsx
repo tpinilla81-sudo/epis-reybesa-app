@@ -28,6 +28,8 @@ interface EpisAppClientProps {
   initialIncidents?: unknown;
 }
 
+const CLAVE_ACTUALIZAR = '1234';
+
 const SIMBOLOS_INICIALES: SimboloCatalogo[] = [
   { slug: 'calzado', name: 'Calzado Seguridad' },
   { slug: 'guantes', name: 'Guantes' },
@@ -477,6 +479,10 @@ function DibujoEpi({ slug, customImageUrl }: { slug: string; customImageUrl?: st
 
 export default function EpisAppClient(_props: EpisAppClientProps) {
   const [modo, setModo] = useState<'consulta' | 'actualizar'>('consulta');
+  const [pedirClave, setPedirClave] = useState<boolean>(false);
+  const [claveInput, setClaveInput] = useState<string>('');
+  const [errorClave, setErrorClave] = useState<string>('');
+
   const [operativas, setOperativas] = useState<Operativa[]>(OPERATIVAS_INICIALES);
   const [simbolos, setSimbolos] = useState<SimboloCatalogo[]>(SIMBOLOS_INICIALES);
   const [selectedId, setSelectedId] = useState<string>('radial');
@@ -514,6 +520,31 @@ export default function EpisAppClient(_props: EpisAppClientProps) {
       // Sin accion
     }
   }, []);
+
+  const handleToggleModo = () => {
+    if (modo === 'actualizar') {
+      setModo('consulta');
+      setPedirClave(false);
+      setClaveInput('');
+      setErrorClave('');
+      return;
+    }
+    setClaveInput('');
+    setErrorClave('');
+    setPedirClave(true);
+  };
+
+  const handleVerificarClave = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (claveInput.trim() === CLAVE_ACTUALIZAR) {
+      setPedirClave(false);
+      setClaveInput('');
+      setErrorClave('');
+      setModo('actualizar');
+    } else {
+      setErrorClave('Contraseña incorrecta.');
+    }
+  };
 
   const guardarCambios = (nextOps: Operativa[], nextSimbolos: SimboloCatalogo[]) => {
     setOperativas(nextOps);
@@ -652,13 +683,63 @@ export default function EpisAppClient(_props: EpisAppClientProps) {
           <LogoReybesa />
           <button
             type="button"
-            onClick={() => setModo(modo === 'consulta' ? 'actualizar' : 'consulta')}
+            onClick={handleToggleModo}
             className="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold uppercase px-3 py-2 rounded-md shrink-0"
           >
             {modo === 'consulta' ? 'Actualizar foto' : 'Ver consulta'}
           </button>
         </div>
       </header>
+
+      {pedirClave ? (
+        <div className="max-w-md mx-auto p-4">
+          <form
+            onSubmit={handleVerificarClave}
+            className="bg-white p-4 rounded-xl shadow-xs border border-zinc-200 space-y-3"
+          >
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-red-600">
+              Acceso a actualizar foto
+            </h2>
+            <p className="text-xs text-zinc-600">
+              Introduce la contraseña para modificar operaciones, símbolos o la foto.
+            </p>
+            <input
+              type="password"
+              inputMode="numeric"
+              autoFocus
+              value={claveInput}
+              onChange={(e) => {
+                setClaveInput(e.target.value);
+                if (errorClave) setErrorClave('');
+              }}
+              placeholder="Contraseña"
+              className="w-full bg-zinc-50 border border-zinc-300 rounded-lg px-3 py-2 text-sm font-bold tracking-widest"
+            />
+            {errorClave ? (
+              <p className="text-xs font-bold text-red-600">{errorClave}</p>
+            ) : null}
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                className="flex-1 bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold uppercase py-2.5 rounded-lg"
+              >
+                Entrar
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPedirClave(false);
+                  setClaveInput('');
+                  setErrorClave('');
+                }}
+                className="bg-zinc-200 hover:bg-zinc-300 text-zinc-900 text-xs font-extrabold uppercase px-4 py-2.5 rounded-lg"
+              >
+                Cancelar
+              </button>
+            </div>
+          </form>
+        </div>
+      ) : null}
 
       {modo === 'consulta' ? (
         <div className="max-w-md mx-auto p-4 space-y-4">
