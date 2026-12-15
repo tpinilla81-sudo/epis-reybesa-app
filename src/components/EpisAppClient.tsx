@@ -269,22 +269,40 @@ const OPERATIVAS_INICIALES: Operativa[] = [
   },
 ];
 
-const STORAGE_OPS_KEY = 'reybesa_epis_ops_v5';
-const STORAGE_SIMBOLOS_KEY = 'reybesa_epis_simbolos_v5';
+const STORAGE_OPS_KEY = 'reybesa_epis_ops_v6';
+const STORAGE_SIMBOLOS_KEY = 'reybesa_epis_simbolos_v6';
 
 function LogoReybesa() {
   return (
     <div className="flex flex-col gap-1 select-none">
-      <div className="bg-white px-3 py-1.5 rounded-md inline-flex items-center gap-1.5 w-fit shadow-xs">
-        <svg viewBox="0 0 32 32" className="w-6 h-6 shrink-0" fill="none">
-          {/* Escuadra interior */}
-          <path d="M15 4V17H28" stroke="#525252" strokeWidth="2.6" strokeLinecap="square" />
-          {/* Escuadra media */}
-          <path d="M10 9V22H28" stroke="#525252" strokeWidth="2.6" strokeLinecap="square" />
-          {/* Escuadra exterior */}
-          <path d="M5 14V27H28" stroke="#525252" strokeWidth="2.6" strokeLinecap="square" />
+      <div className="bg-white px-3 py-1.5 rounded-md inline-flex items-center gap-2 w-fit shadow-xs">
+        <svg viewBox="0 0 36 32" className="w-7 h-6 shrink-0" fill="none">
+          {/* Trazo vertical principal que baja y gira hacia la derecha */}
+          <path
+            d="M17 4V19.5C17 20.6 17.9 21.5 19 21.5H31"
+            stroke="#525252"
+            strokeWidth="2.8"
+            strokeLinecap="butt"
+            strokeLinejoin="miter"
+          />
+          {/* Segundo trazo paralelo desplazado */}
+          <path
+            d="M11.5 10.5V23.5C11.5 24.6 12.4 25.5 13.5 25.5H31"
+            stroke="#525252"
+            strokeWidth="2.8"
+            strokeLinecap="butt"
+            strokeLinejoin="miter"
+          />
+          {/* Tercer trazo inferior / diagonal hacia la izquierda */}
+          <path
+            d="M5 18.5L13.5 25.5L17 29.5H31"
+            stroke="#525252"
+            strokeWidth="2.8"
+            strokeLinecap="butt"
+            strokeLinejoin="miter"
+          />
         </svg>
-        <span className="font-sans font-medium tracking-tight text-xl leading-none text-[#525252] lowercase">
+        <span className="font-sans font-medium tracking-tight text-[21px] leading-none text-[#525252] lowercase">
           reybesa
         </span>
       </div>
