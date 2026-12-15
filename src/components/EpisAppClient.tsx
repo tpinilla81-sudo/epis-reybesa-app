@@ -1,34 +1,9 @@
-¡Perfecto! Ya tenemos el logotipo exacto de **reybesa** (el símbolo de las tres líneas/esquinas gris oscuro a la izquierda seguido de `reybesa` en minúscula y gris oscuro).
-
-He actualizado `src/components/EpisAppClient.tsx` para que en la cabecera salga:
-
-* Ese mismo **logotipo de `reybesa**` (con su emblema de tres trazos en ángulo y la palabra `reybesa`).
-
-
-* Debajo o al lado, el texto **"DEPARTAMENTO DE SEGURIDAD Y SALUD"**.
-
-Pega este código completo en `src/components/EpisAppClient.tsx` en GitHub y haz **Commit changes**:
-
-```tsx
 'use client';
 
-import React, { useState } from 'react';
-
-type EpiSlug =
-  | 'calzado'
-  | 'guantes'
-  | 'gafas'
-  | 'careta'
-  | 'casco'
-  | 'mascarilla'
-  | 'auditiva'
-  | 'autoreflectante'
-  | 'mandil'
-  | 'arnes'
-  | 'termica';
+import React, { useState, useEffect } from 'react';
 
 type EpiReq = {
-  slug: EpiSlug;
+  slug: string;
   name: string;
   level: 'OBLIGATORIO' | 'RECOMENDABLE';
   detail?: string;
@@ -40,7 +15,27 @@ type Operativa = {
   epis: EpiReq[];
 };
 
-const OPERATIVAS: Operativa[] = [
+type SimboloCatalogo = {
+  slug: string;
+  name: string;
+  customImageUrl?: string;
+};
+
+const SIMBOLOS_INICIALES: SimboloCatalogo[] = [
+  { slug: 'calzado', name: 'Calzado Seguridad' },
+  { slug: 'guantes', name: 'Guantes' },
+  { slug: 'gafas', name: 'Gafas de Seguridad' },
+  { slug: 'careta', name: 'Careta' },
+  { slug: 'casco', name: 'Casco' },
+  { slug: 'mascarilla', name: 'Mascarilla' },
+  { slug: 'auditiva', name: 'Protección Auditiva' },
+  { slug: 'autoreflectante', name: 'Ropa Autoreflectante' },
+  { slug: 'mandil', name: 'Mandil / Chubasquero' },
+  { slug: 'arnes', name: 'Arnés' },
+  { slug: 'termica', name: 'Ropa Térmica' },
+];
+
+const OPERATIVAS_INICIALES: Operativa[] = [
   {
     id: 'todas',
     name: 'Todas las Operaciones (Norma Base)',
@@ -267,29 +262,17 @@ const OPERATIVAS: Operativa[] = [
   },
 ];
 
+const STORAGE_OPS_KEY = 'reybesa_epis_ops_v2';
+const STORAGE_SIMBOLOS_KEY = 'reybesa_epis_simbolos_v2';
+
 function LogoReybesa() {
   return (
     <div className="flex flex-col gap-1 select-none">
       <div className="bg-white px-3 py-1.5 rounded-md inline-flex items-center gap-1.5 w-fit shadow-xs">
         <svg viewBox="0 0 28 24" className="w-6 h-5 shrink-0" fill="none">
-          <path
-            d="M11 3V13H24"
-            stroke="#525252"
-            strokeWidth="2.4"
-            strokeLinecap="square"
-          />
-          <path
-            d="M7 7V17H24"
-            stroke="#525252"
-            strokeWidth="2.4"
-            strokeLinecap="square"
-          />
-          <path
-            d="M3 11V21H24"
-            stroke="#525252"
-            strokeWidth="2.4"
-            strokeLinecap="square"
-          />
+          <path d="M11 3V13H24" stroke="#525252" strokeWidth="2.4" strokeLinecap="square" />
+          <path d="M7 7V17H24" stroke="#525252" strokeWidth="2.4" strokeLinecap="square" />
+          <path d="M3 11V21H24" stroke="#525252" strokeWidth="2.4" strokeLinecap="square" />
         </svg>
         <span className="font-sans font-semibold tracking-tight text-xl leading-none text-[#525252] lowercase">
           reybesa
@@ -302,7 +285,17 @@ function LogoReybesa() {
   );
 }
 
-function DibujoEpi({ slug }: { slug: EpiSlug }) {
+function DibujoEpi({ slug, customImageUrl }: { slug: string; customImageUrl?: string }) {
+  if (customImageUrl) {
+    return (
+      <img
+        src={customImageUrl}
+        alt={slug}
+        className="w-16 h-16 rounded-full object-cover border-2 border-red-600 bg-zinc-900"
+      />
+    );
+  }
+
   switch (slug) {
     case 'calzado':
       return (
@@ -401,6 +394,14 @@ function DibujoEpi({ slug }: { slug: EpiSlug }) {
           <path d="M32 20V44M24 28L40 36M40 28L24 36" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
         </svg>
       );
+    default:
+      return (
+        <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none">
+          <circle cx="32" cy="32" r="29" fill="#18181b" stroke="#dc2626" strokeWidth="3" />
+          <path d="M32 16L46 42H18L32 16Z" fill="#dc2626" />
+          <circle cx="32" cy="36" r="2.5" fill="#ffffff" />
+        </svg>
+      );
   }
 }
 
@@ -410,84 +411,228 @@ export default function EpisAppClient(_props?: {
   initialOperations?: unknown;
   initialIncidents?: unknown;
 }) {
+  const [modo, setModo] = useState<'consulta' | 'actualizar'>('consulta');
+  const [operativas, setOperativas] = useState<Operativa[]>(OPERATIVAS_INICIALES);
+  const [simbolos, setSimbolos] = useState<SimboloCatalogo[]>(SIMBOLOS_INICIALES);
   const [selectedId, setSelectedId] = useState<string>('radial');
 
-  const operativa = OPERATIVAS.find((o) => o.id === selectedId) || OPERATIVAS[0];
-  const obligatorios = operativa.epis.filter((e) => e.level === 'OBLIGATORIO');
-  const recomendables = operativa.epis.filter((e) => e.level === 'RECOMENDABLE');
+  const [fotoMatrizUrl, setFotoMatrizUrl] = useState<string>('');
+  const [nuevaOpNombre, setNuevaOpNombre] = useState('');
+  const [nuevoSimboloNombre, setNuevoSimboloNombre] = useState('');
+  const [nuevoSimboloImg, setNuevoSimboloImg] = useState<string>('');
+
+  const [opEditId, setOpEditId] = useState<string>('radial');
+  const [epiEditSlug, setEpiEditSlug] = useState<string>('gafas');
+  const [epiEditLevel, setEpiEditLevel] = useState<'OBLIGATORIO' | 'RECOMENDABLE'>('OBLIGATORIO');
+  const [epiEditDetail, setEpiEditDetail] = useState<string>('');
+
+  useEffect(() => {
+    try {
+      const savedOps = localStorage.getItem(STORAGE_OPS_KEY);
+      if (savedOps) {
+        const parsedOps = JSON.parse(savedOps);
+        if (Array.isArray(parsedOps) && parsedOps.length > 0) {
+          setOperativas(parsedOps);
+          setSelectedId(parsedOps[0].id);
+          setOpEditId(parsedOps[0].id);
+        }
+      }
+      const savedSimbolos = localStorage.getItem(STORAGE_SIMBOLOS_KEY);
+      if (savedSimbolos) {
+        const parsedSimbolos = JSON.parse(savedSimbolos);
+        if (Array.isArray(parsedSimbolos) && parsedSimbolos.length > 0) {
+          setSimbolos(parsedSimbolos);
+          setEpiEditSlug(parsedSimbolos[0].slug);
+        }
+      }
+    } catch {
+      // Ignorar errores de acceso a localStorage
+    }
+  }, []);
+
+  const guardarCambios = (nextOps: Operativa[], nextSimbolos: SimboloCatalogo[]) => {
+    setOperativas(nextOps);
+    setSimbolos(nextSimbolos);
+    try {
+      localStorage.setItem(STORAGE_OPS_KEY, JSON.stringify(nextOps));
+      localStorage.setItem(STORAGE_SIMBOLOS_KEY, JSON.stringify(nextSimbolos));
+    } catch {
+      // Ignorar errores de almacenamiento
+    }
+  };
+
+  const handleFotoMatrizChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setFotoMatrizUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleNuevoSimboloImg = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setNuevoSimboloImg(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleCrearSimbolo = (e: React.FormEvent) => {
+    e.preventDefault();
+    const limpio = nuevoSimboloNombre.trim();
+    if (!limpio) return;
+    const slugBase = limpio
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    const slugFinal = slugBase || `simbolo-${Date.now()}`;
+    const existe = simbolos.some((s) => s.slug === slugFinal);
+    const actualizado: SimboloCatalogo = {
+      slug: existe ? `${slugFinal}-${Date.now()}` : slugFinal,
+      name: limpio,
+      customImageUrl: nuevoSimboloImg || undefined,
+    };
+    const nextSimbolos = [...simbolos, actualizado];
+    guardarCambios(operativas, nextSimbolos);
+    setEpiEditSlug(actualizado.slug);
+    setNuevoSimboloNombre('');
+    setNuevoSimboloImg('');
+  };
+
+  const handleAgregarOperativa = (e: React.FormEvent) => {
+    e.preventDefault();
+    const nombre = nuevaOpNombre.trim();
+    if (!nombre) return;
+    const nueva: Operativa = {
+      id: `op-${Date.now()}`,
+      name: nombre,
+      epis: [{ slug: 'calzado', name: 'Calzado Seguridad', level: 'OBLIGATORIO' }],
+    };
+    const nextOps = [...operativas, nueva];
+    guardarCambios(nextOps, simbolos);
+    setOpEditId(nueva.id);
+    setSelectedId(nueva.id);
+    setNuevaOpNombre('');
+  };
+
+  const handleQuitarOperativa = (id: string) => {
+    const nextOps = operativas.filter((o) => o.id !== id);
+    const listaFinal = nextOps.length > 0 ? nextOps : OPERATIVAS_INICIALES;
+    guardarCambios(listaFinal, simbolos);
+    if (selectedId === id) setSelectedId(listaFinal[0].id);
+    if (opEditId === id) setOpEditId(listaFinal[0].id);
+  };
+
+  const handleAsignarEpiAOperativa = (e: React.FormEvent) => {
+    e.preventDefault();
+    const sim = simbolos.find((s) => s.slug === epiEditSlug);
+    if (!sim) return;
+
+    const nextOps = operativas.map((op) => {
+      if (op.id !== opEditId) return op;
+      const sinRepetido = op.epis.filter((item) => item.slug !== sim.slug);
+      const nuevoReq: EpiReq = {
+        slug: sim.slug,
+        name: sim.name,
+        level: epiEditLevel,
+        detail: epiEditDetail.trim() || undefined,
+      };
+      return {
+        ...op,
+        epis: [...sinRepetido, nuevoReq],
+      };
+    });
+
+    guardarCambios(nextOps, simbolos);
+    setEpiEditDetail('');
+  };
+
+  const handleQuitarEpiDeOperativa = (opId: string, slug: string) => {
+    const nextOps = operativas.map((op) => {
+      if (op.id !== opId) return op;
+      return {
+        ...op,
+        epis: op.epis.filter((item) => item.slug !== slug),
+      };
+    });
+    guardarCambios(nextOps, simbolos);
+  };
+
+  const operativaActual = operativas.find((o) => o.id === selectedId) || operativas[0];
+  const operativaEditando = operativas.find((o) => o.id === opEditId);
+  const obligatorios = operativaActual ? operativaActual.epis.filter((e) => e.level === 'OBLIGATORIO') : [];
+  const recomendables = operativaActual
+    ? operativaActual.epis.filter((e) => e.level === 'RECOMENDABLE')
+    : [];
+
+  const getCustomImg = (slug: string) =>
+    simbolos.find((s) => s.slug === slug)?.customImageUrl;
 
   return (
     <div className="min-h-screen bg-zinc-100 font-sans text-zinc-900">
       <header className="bg-zinc-900 border-b-4 border-red-600 px-4 py-3 shadow-sm">
-        <div className="max-w-md mx-auto flex items-center justify-between">
+        <div className="max-w-md mx-auto flex items-center justify-between gap-2">
           <LogoReybesa />
+          <button
+            type="button"
+            onClick={() => setModo(modo === 'consulta' ? 'actualizar' : 'consulta')}
+            className="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold uppercase px-3 py-2 rounded-md shrink-0"
+          >
+            {modo === 'consulta' ? 'Actualizar foto' : 'Ver consulta'}
+          </button>
         </div>
       </header>
 
-      <div className="max-w-md mx-auto p-4 space-y-4">
-        <div className="bg-white p-4 rounded-xl shadow-xs border border-zinc-200">
-          <label
-            htmlFor="operativa-select"
-            className="block text-xs font-extrabold uppercase tracking-wider text-red-600 mb-2"
-          >
-            Elige la operativa
-          </label>
-          <select
-            id="operativa-select"
-            value={selectedId}
-            onChange={(e) => setSelectedId(e.target.value)}
-            className="w-full bg-zinc-50 text-zinc-900 font-bold text-base p-3 rounded-lg border-2 border-zinc-900 focus:outline-none focus:border-red-600"
-          >
-            {OPERATIVAS.map((op) => (
-              <option key={op.id} value={op.id}>
-                {op.name}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="bg-white rounded-xl p-4 shadow-xs border border-zinc-200 space-y-4">
-          <div>
-            <div className="text-xs font-extrabold uppercase tracking-wider text-white bg-red-600 px-3 py-1.5 rounded-md mb-3">
-              Obligatorio ponerse
-            </div>
-            <div className="grid grid-cols-2 gap-3">
-              {obligatorios.map((epi) => (
-                <div
-                  key={epi.slug}
-                  className="bg-zinc-50 border-2 border-red-600 rounded-xl p-3 flex flex-col items-center text-center"
-                >
-                  <DibujoEpi slug={epi.slug} />
-                  <span className="mt-2 font-extrabold text-sm text-zinc-900 leading-tight">
-                    {epi.name}
-                  </span>
-                  {epi.detail && (
-                    <span className="mt-1.5 bg-zinc-900 text-white text-xs font-bold px-2.5 py-0.5 rounded-sm uppercase tracking-wide">
-                      {epi.detail}
-                    </span>
-                  )}
-                </div>
+      {modo === 'consulta' ? (
+        <div className="max-w-md mx-auto p-4 space-y-4">
+          <div className="bg-white p-4 rounded-xl shadow-xs border border-zinc-200">
+            <label
+              htmlFor="operativa-select"
+              className="block text-xs font-extrabold uppercase tracking-wider text-red-600 mb-2"
+            >
+              Elige la operativa
+            </label>
+            <select
+              id="operativa-select"
+              value={selectedId}
+              onChange={(e) => setSelectedId(e.target.value)}
+              className="w-full bg-zinc-50 text-zinc-900 font-bold text-base p-3 rounded-lg border-2 border-zinc-900 focus:outline-none focus:border-red-600"
+            >
+              {operativas.map((op) => (
+                <option key={op.id} value={op.id}>
+                  {op.name}
+                </option>
               ))}
-            </div>
+            </select>
           </div>
 
-          {recomendables.length > 0 && (
+          <div className="bg-white rounded-xl p-4 shadow-xs border border-zinc-200 space-y-4">
             <div>
-              <div className="text-xs font-extrabold uppercase tracking-wider text-zinc-900 bg-zinc-200 px-3 py-1.5 rounded-md mb-3">
-                Recomendable
+              <div className="text-xs font-extrabold uppercase tracking-wider text-white bg-red-600 px-3 py-1.5 rounded-md mb-3">
+                Obligatorio ponerse
               </div>
               <div className="grid grid-cols-2 gap-3">
-                {recomendables.map((epi) => (
+                {obligatorios.map((epi) => (
                   <div
                     key={epi.slug}
-                    className="bg-white border border-zinc-300 rounded-xl p-3 flex flex-col items-center text-center"
+                    className="bg-zinc-50 border-2 border-red-600 rounded-xl p-3 flex flex-col items-center text-center"
                   >
-                    <DibujoEpi slug={epi.slug} />
-                    <span className="mt-2 font-bold text-sm text-zinc-900 leading-tight">
+                    <DibujoEpi slug={epi.slug} customImageUrl={getCustomImg(epi.slug)} />
+                    <span className="mt-2 font-extrabold text-sm text-zinc-900 leading-tight">
                       {epi.name}
                     </span>
                     {epi.detail && (
-                      <span className="mt-1.5 bg-zinc-800 text-white text-xs font-semibold px-2.5 py-0.5 rounded-sm">
+                      <span className="mt-1.5 bg-zinc-900 text-white text-xs font-bold px-2.5 py-0.5 rounded-sm uppercase tracking-wide">
                         {epi.detail}
                       </span>
                     )}
@@ -495,11 +640,21 @@ export default function EpisAppClient(_props?: {
                 ))}
               </div>
             </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
 
-```
+            {recomendables.length > 0 && (
+              <div>
+                <div className="text-xs font-extrabold uppercase tracking-wider text-zinc-900 bg-zinc-200 px-3 py-1.5 rounded-md mb-3">
+                  Recomendable
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  {recomendables.map((epi) => (
+                    <div
+                      key={epi.slug}
+                      className="bg-white border border-zinc-300 rounded-xl p-3 flex flex-col items-center text-center"
+                    >
+                      <DibujoEpi slug={epi.slug} customImageUrl={getCustomImg(epi.slug)} />
+                      <span className="mt-2 font-bold text-sm text-zinc-900 leading-tight">
+                        {epi.name}
+                      </span>
+                      {epi.detail && (
+                        <span className="mt-1.5 bg-zinc-800 text-white text-xs font-semibold px-2
