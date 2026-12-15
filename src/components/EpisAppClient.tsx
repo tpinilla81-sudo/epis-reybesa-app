@@ -269,16 +269,23 @@ const OPERATIVAS_INICIALES: Operativa[] = [
   },
 ];
 
-const STORAGE_OPS_KEY = 'reybesa_epis_ops_v7';
-const STORAGE_SIMBOLOS_KEY = 'reybesa_epis_simbolos_v7';
+const STORAGE_OPS_KEY = 'reybesa_epis_ops_v8';
+const STORAGE_SIMBOLOS_KEY = 'reybesa_epis_simbolos_v8';
 
 function LogoReybesa() {
+  const [logoSrc, setLogoSrc] = useState<string>('/logo-reybesa.png');
+
   return (
     <div className="flex flex-col gap-1 select-none">
       <div className="bg-white px-2.5 py-1 rounded-md inline-flex items-center w-fit shadow-xs">
         <img
-          src="/logo-reybesa.png"
+          src={logoSrc}
           alt="Linde Material Handling · reybesa"
+          onError={() => {
+            if (logoSrc !== '/logo-reybesa.jpg') {
+              setLogoSrc('/logo-reybesa.jpg');
+            }
+          }}
           className="h-9 w-auto object-contain block"
         />
       </div>
