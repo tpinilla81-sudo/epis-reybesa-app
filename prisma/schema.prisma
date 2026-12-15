@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model DocumentMeta {
+  id        String   @id @default(cuid())
+  code      String   @unique
+  author    String
+  docDate   String
+  company   String
+  updatedAt DateTime @updatedAt
+}
+
+model EpiType {
+  id           String         @id @default(cuid())
+  slug         String         @unique
+  name         String
+  icon         String
+  sortOrder    Int
+  requirements OperationEpi[]
+  incidents    EpiIncident[]
+}
+
+model Operation {
+  id           String         @id @default(cuid())
+  slug         String         @unique
+  name         String
+  category     String
+  keywords     String
+  isBaseRule   Boolean        @default(false)
+  sortOrder    Int
+  requirements OperationEpi[]
+}
+
+model OperationEpi {
+  id          String    @id @default(cuid())
+  operationId String
+  epiTypeId   String
+  level       String    // "OBLIGATORIO" | "RECOMENDABLE"
+  detail      String?   // Ej: "Guantes Anti-Corte", "FFP3 Filtro", "Casco Barbuquejo"
+  operation   Operation @relation(fields: [operationId], references: [id], onDelete: Cascade)
+  epiType     EpiType   @relation(fields: [epiTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([operationId, epiTypeId])
+}
+
+model EpiIncident {
+  id           String   @id @default(cuid())
+  mechanicName String
+  vanOrZone    String?
+  epiTypeId    String
+  reason       String
+  status       String   @default("PENDIENTE") // "PENDIENTE" | "RESUELTO"
+  createdAt    DateTime @default(now())
+  epiType      EpiType  @relation(fields: [epiTypeId], references: [id], onDelete: Cascade)
+}
