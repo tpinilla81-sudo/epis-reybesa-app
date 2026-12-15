@@ -140,4 +140,959 @@ function EpiIllustration({ slug, sizeClass = 'w-11 h-11' }: { slug: string; size
   if (slug === 'autoreflectante') {
     return (
       <svg viewBox="0 0 64 64" className={sizeClass} fill="none">
-        <circle cx="32" cy="32" r="29" fill="#0f172a" stroke="#f
+        <circle cx="32" cy="32" r="29" fill="#0f172a" stroke="#f59e0b" strokeWidth="3" />
+        <path d="M24 18H40L50 25L45 32L40 29V46H24V29L19 32L14 25L24 18Z" fill="#facc15" />
+        <path d="M24 35H40V39H24V35Z" fill="#e2e8f0" />
+      </svg>
+    );
+  }
+  if (slug === 'mandil') {
+    return (
+      <svg viewBox="0 0 64 64" className={sizeClass} fill="none">
+        <circle cx="32" cy="32" r="29" fill="#0f172a" stroke="#f59e0b" strokeWidth="3" />
+        <path d="M25 16H39L37 25H27L25 16ZM22 25H42L45 48H19L22 25Z" fill="#38bdf8" />
+        <path d="M21 39H43" stroke="#f59e0b" strokeWidth="3" />
+      </svg>
+    );
+  }
+  if (slug === 'arnes') {
+    return (
+      <svg viewBox="0 0 64 64" className={sizeClass} fill="none">
+        <circle cx="32" cy="32" r="29" fill="#0f172a" stroke="#f59e0b" strokeWidth="3" />
+        <path d="M24 17L21 45M40 17L43 45" stroke="#f8fafc" strokeWidth="3.5" />
+        <path d="M19 37H45V42H19V37Z" fill="#f59e0b" />
+        <circle cx="32" cy="24" r="3.5" fill="#f59e0b" />
+      </svg>
+    );
+  }
+  if (slug === 'termica') {
+    return (
+      <svg viewBox="0 0 64 64" className={sizeClass} fill="none">
+        <circle cx="32" cy="32" r="29" fill="#0f172a" stroke="#38bdf8" strokeWidth="3" />
+        <path d="M23 18H41L50 25L45 32L41 29V47H23V29L19 32L14 25L23 18Z" fill="#0284c7" stroke="#bae6fd" strokeWidth="1.5" />
+        <path d="M32 21V43M25 28L39 36M39 28L25 36" stroke="#e0f2fe" strokeWidth="2.2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  return (
+    <svg viewBox="0 0 64 64" className={sizeClass} fill="none">
+      <circle cx="32" cy="32" r="29" fill="#0f172a" stroke="#f59e0b" strokeWidth="3" />
+      <circle cx="32" cy="32" r="10" fill="#f59e0b" />
+    </svg>
+  );
+}
+
+export default function EpisAppClient({
+  initialMeta,
+  initialEpiTypes,
+  initialOperations,
+  initialIncidents,
+}: Props) {
+  const [meta, setMeta] = useState(initialMeta);
+  const [epiTypes, setEpiTypes] = useState<EpiType[]>(initialEpiTypes);
+  const [operations, setOperations] = useState<Operation[]>(initialOperations);
+  const [incidents, setIncidents] = useState<Incident[]>(initialIncidents);
+
+  const [isOnline, setIsOnline] = useState(true);
+  const [lastSync, setLastSync] = useState<string>('');
+  const [activeTab, setActiveTab] = useState<'consulta' | 'matriz' | 'admin'>('consulta');
+
+  const [search, setSearch] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<string>('Todas');
+  const [selectedOpIds, setSelectedOpIds] = useState<string[]>([]);
+  const [checkedEpis, setCheckedEpis] = useState<Record<string, boolean>>({});
+
+  const [showIncidentModal, setShowIncidentModal] = useState(false);
+  const [incName, setIncName] = useState('');
+  const [incZone, setIncZone] = useState('');
+  const [incEpiId, setIncEpiId] = useState('');
+  const [incReason, setIncReason] = useState('Sin stock en furgón');
+  const [sendingInc, setSendingInc] = useState(false);
+
+  const [adminPin, setAdminPin] = useState('');
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [editOpId, setEditOpId] = useState('');
+  const [editEpiId, setEditEpiId] = useState('');
+  const [editLevel, setEditLevel] = useState<string>('OBLIGATORIO');
+  const [editDetail, setEditDetail] = useState('');
+  const [savingAdmin, setSavingAdmin] = useState(false);
+
+  useEffect(() => {
+    setIsOnline(navigator.onLine);
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+
+    if (initialOperations.length > 0) {
+      const now = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      localStorage.setItem(
+        CACHE_KEY,
+        JSON.stringify({
+          meta: initialMeta,
+          epiTypes: initialEpiTypes,
+          operations: initialOperations,
+          savedAt: now,
+        })
+      );
+      setLastSync(now);
+    } else {
+      const cached = localStorage.getItem(CACHE_KEY);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        setMeta(parsed.meta);
+        setEpiTypes(parsed.epiTypes || []);
+        setOperations(parsed.operations || []);
+        setLastSync(parsed.savedAt || 'Caché local');
+      }
+    }
+
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, [initialMeta, initialEpiTypes, initialOperations]);
+
+  const refreshData = async () => {
+    try {
+      const res = await fetch('/api/matrix');
+      if (!res.ok) return;
+      const data = await res.json();
+      setMeta(data.meta);
+      setEpiTypes(data.epiTypes || []);
+      setOperations(data.operations || []);
+      setIncidents(data.incidents || []);
+      const now = new Date().toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      setLastSync(now);
+      localStorage.setItem(
+        CACHE_KEY,
+        JSON.stringify({
+          meta: data.meta,
+          epiTypes: data.epiTypes || [],
+          operations: data.operations || [],
+          savedAt: now,
+        })
+      );
+    } catch (e) {
+      console.error('Sin conexión para refrescar', e);
+    }
+  };
+
+  const categories = useMemo(() => {
+    const list: string[] = ['Todas'];
+    for (const op of operations) {
+      if (!op.isBaseRule && op.category && !list.includes(op.category)) {
+        list.push(op.category);
+      }
+    }
+    return list;
+  }, [operations]);
+
+  const filteredOperations = useMemo(() => {
+    const q = search.toLowerCase().trim();
+    return operations.filter((op) => {
+      if (op.isBaseRule) return false;
+      const matchCat = selectedCategory === 'Todas' || op.category === selectedCategory;
+      const matchText =
+        !q ||
+        op.name.toLowerCase().includes(q) ||
+        op.keywords.toLowerCase().includes(q) ||
+        op.requirements.some((r) => (r.detail || '').toLowerCase().includes(q));
+      return matchCat && matchText;
+    });
+  }, [operations, selectedCategory, search]);
+
+  const toggleOperation = (id: string) => {
+    setSelectedOpIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const consolidatedEpis = useMemo(() => {
+    const baseOps = operations.filter((o) => o.isBaseRule);
+    const activeOps = [...baseOps, ...operations.filter((o) => selectedOpIds.includes(o.id))];
+
+    const map: Record<
+      string,
+      {
+        epiType: EpiType;
+        level: string;
+        details: string[];
+        sources: string[];
+      }
+    > = {};
+
+    for (const op of activeOps) {
+      for (const req of op.requirements) {
+        if (!map[req.epiTypeId]) {
+          map[req.epiTypeId] = {
+            epiType: req.epiType,
+            level: req.level,
+            details: req.detail ? [req.detail] : [],
+            sources: [op.isBaseRule ? 'Norma Base' : op.name],
+          };
+        } else {
+          if (req.level === 'OBLIGATORIO') {
+            map[req.epiTypeId].level = 'OBLIGATORIO';
+          }
+          if (req.detail && !map[req.epiTypeId].details.includes(req.detail)) {
+            map[req.epiTypeId].details.push(req.detail);
+          }
+          const src = op.isBaseRule ? 'Norma Base' : op.name;
+          if (!map[req.epiTypeId].sources.includes(src)) {
+            map[req.epiTypeId].sources.push(src);
+          }
+        }
+      }
+    }
+
+    const all = Object.values(map).sort((a, b) => a.epiType.sortOrder - b.epiType.sortOrder);
+    return {
+      obligatorios: all.filter((i) => i.level === 'OBLIGATORIO'),
+      recomendables: all.filter((i) => i.level !== 'OBLIGATORIO'),
+    };
+  }, [operations, selectedOpIds]);
+
+  const handleSendIncident = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!incName.trim() || !incEpiId) return;
+    setSendingInc(true);
+    try {
+      const res = await fetch('/api/incidents', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mechanicName: incName,
+          vanOrZone: incZone,
+          epiTypeId: incEpiId,
+          reason: incReason,
+        }),
+      });
+      if (res.ok) {
+        setShowIncidentModal(false);
+        setIncName('');
+        setIncZone('');
+        await refreshData();
+        alert('Aviso registrado correctamente para almacén / PRL.');
+      }
+    } finally {
+      setSendingInc(false);
+    }
+  };
+
+  const handleSaveAdminReq = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editOpId || !editEpiId) return;
+    setSavingAdmin(true);
+    try {
+      const res = await fetch('/api/admin/requirement', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pin: adminPin,
+          operationId: editOpId,
+          epiTypeId: editEpiId,
+          level: editLevel,
+          detail: editDetail,
+        }),
+      });
+      if (res.ok) {
+        await refreshData();
+        alert('Matriz actualizada en base de datos.');
+      } else {
+        alert('Error: verifica el PIN de administrador.');
+      }
+    } finally {
+      setSavingAdmin(false);
+    }
+  };
+
+  const handleResolveIncident = async (id: string) => {
+    const res = await fetch('/api/incidents', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id, pin: adminPin }),
+    });
+    if (res.ok) refreshData();
+  };
+
+  return (
+    <div className="max-w-3xl mx-auto pb-24">
+      <header className="bg-slate-900 text-white px-4 py-4 sticky top-0 z-30 shadow-md">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <EpiIllustration slug="casco" sizeClass="w-11 h-11" />
+            <div>
+              <h1 className="font-bold text-lg leading-tight">
+                EPIs en Campo · {meta?.company || 'Reybesa'}
+              </h1>
+              <p className="text-xs text-slate-400">
+                Doc: {meta?.code || 'REG-004.03'} · Rev. {meta?.docDate || '03/03/2022'}
+              </p>
+            </div>
+          </div>
+
+          <span
+            className={`flex items-center gap-1 text-xs px-2.5 py-1 rounded-full font-medium ${
+              isOnline
+                ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                : 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+            }`}
+          >
+            {isOnline ? <Wifi className="w-3.5 h-3.5" /> : <WifiOff className="w-3.5 h-3.5" />}
+            {isOnline ? 'Online' : 'Offline'}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-3 gap-1.5 mt-3 bg-slate-800 p-1 rounded-xl text-sm font-medium">
+          <button
+            type="button"
+            onClick={() => setActiveTab('consulta')}
+            className={`flex items-center justify-center gap-1.5 py-2 rounded-lg transition ${
+              activeTab === 'consulta'
+                ? 'bg-amber-500 text-slate-950 font-bold shadow'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <ListChecks className="w-4 h-4" />
+            Consulta
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('matriz')}
+            className={`flex items-center justify-center gap-1.5 py-2 rounded-lg transition ${
+              activeTab === 'matriz'
+                ? 'bg-amber-500 text-slate-950 font-bold shadow'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Table className="w-4 h-4" />
+            Matriz
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('admin')}
+            className={`flex items-center justify-center gap-1.5 py-2 rounded-lg transition ${
+              activeTab === 'admin'
+                ? 'bg-amber-500 text-slate-950 font-bold shadow'
+                : 'text-slate-300 hover:text-white'
+            }`}
+          >
+            <Settings className="w-4 h-4" />
+            Gestión
+            {incidents.length > 0 && (
+              <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">
+                {incidents.length}
+              </span>
+            )}
+          </button>
+        </div>
+      </header>
+
+      {activeTab === 'consulta' && (
+        <main className="px-4 pt-4 space-y-5">
+          {epiTypes.length > 0 && (
+            <div className="bg-white rounded-2xl border border-slate-200 p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2">
+                Equipos de Protección Individual (11)
+              </p>
+              <div className="flex gap-3 overflow-x-auto pb-1">
+                {epiTypes.map((epi) => (
+                  <div
+                    key={epi.id}
+                    className="flex flex-col items-center text-center min-w-[68px] shrink-0"
+                  >
+                    <EpiIllustration slug={epi.slug} sizeClass="w-11 h-11" />
+                    <span className="text-[10px] font-semibold text-slate-700 leading-tight mt-1">
+                      {epi.name}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <section className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div className="bg-slate-800 text-white px-4 py-3 flex items-center justify-between">
+              <div>
+                <h2 className="font-bold text-sm uppercase tracking-wider text-amber-400">
+                  {selectedOpIds.length === 0
+                    ? 'Equipo Base (Selecciona tareas abajo)'
+                    : 'EPIs Necesarios (' + selectedOpIds.length + ' tareas)'}
+                </h2>
+                <p className="text-xs text-slate-300 mt-0.5">
+                  Toca cada EPI para marcarlo antes de bajar del furgón
+                </p>
+              </div>
+              {selectedOpIds.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedOpIds([]);
+                    setCheckedEpis({});
+                  }}
+                  className="flex items-center gap-1 text-xs bg-slate-700 hover:bg-slate-600 px-2.5 py-1.5 rounded-lg text-slate-200"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  Limpiar
+                </button>
+              )}
+            </div>
+
+            <div className="p-4 space-y-4">
+              <div>
+                <div className="flex items-center gap-1.5 text-amber-800 font-bold text-xs uppercase tracking-wide mb-2.5">
+                  <ShieldAlert className="w-4 h-4 text-amber-600" />
+                  Obligatorios ({consolidatedEpis.obligatorios.length})
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {consolidatedEpis.obligatorios.map((item) => {
+                    const checked = Boolean(checkedEpis[item.epiType.id]);
+                    return (
+                      <button
+                        type="button"
+                        key={item.epiType.id}
+                        onClick={() =>
+                          setCheckedEpis((p) => ({
+                            ...p,
+                            [item.epiType.id]: !p[item.epiType.id],
+                          }))
+                        }
+                        className={`flex items-center gap-3 p-3 rounded-xl border-2 text-left transition ${
+                          checked
+                            ? 'bg-amber-50/50 border-amber-300 opacity-70'
+                            : 'bg-amber-50 border-amber-400'
+                        }`}
+                      >
+                        <EpiIllustration slug={item.epiType.slug} sizeClass="w-12 h-12" />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center justify-between gap-1">
+                            <span
+                              className={`font-bold text-slate-900 text-sm leading-snug ${
+                                checked ? 'line-through' : ''
+                              }`}
+                            >
+                              {item.epiType.name}
+                            </span>
+                            {checked ? (
+                              <CheckSquare className="w-5 h-5 text-emerald-600 shrink-0" />
+                            ) : (
+                              <Square className="w-5 h-5 text-amber-700 shrink-0" />
+                            )}
+                          </div>
+                          {item.details.length > 0 && (
+                            <div className="mt-1 flex flex-wrap gap-1">
+                              {item.details.map((det) => (
+                                <span
+                                  key={det}
+                                  className="inline-block bg-amber-600 text-white text-xs font-bold px-2 py-0.5 rounded"
+                                >
+                                  {det}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                          <p className="text-[11px] text-slate-500 mt-1 truncate">
+                            Por: {item.sources.join(' + ')}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {consolidatedEpis.recomendables.length > 0 && (
+                <div>
+                  <div className="flex items-center gap-1.5 text-emerald-800 font-bold text-xs uppercase tracking-wide mb-2.5">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    Recomendables ({consolidatedEpis.recomendables.length})
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    {consolidatedEpis.recomendables.map((item) => {
+                      const checked = Boolean(checkedEpis[item.epiType.id]);
+                      return (
+                        <button
+                          type="button"
+                          key={item.epiType.id}
+                          onClick={() =>
+                            setCheckedEpis((p) => ({
+                              ...p,
+                              [item.epiType.id]: !p[item.epiType.id],
+                            }))
+                          }
+                          className={`flex items-center gap-3 p-3 rounded-xl border-2 text-left transition ${
+                            checked
+                              ? 'bg-emerald-50/40 border-emerald-200 opacity-70'
+                              : 'bg-emerald-50 border-emerald-400'
+                          }`}
+                        >
+                          <EpiIllustration slug={item.epiType.slug} sizeClass="w-12 h-12" />
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-1">
+                              <span
+                                className={`font-bold text-slate-900 text-sm leading-snug ${
+                                  checked ? 'line-through' : ''
+                                }`}
+                              >
+                                {item.epiType.name}
+                              </span>
+                              {checked ? (
+                                <CheckSquare className="w-5 h-5 text-emerald-600 shrink-0" />
+                              ) : (
+                                <Square className="w-5 h-5 text-emerald-700 shrink-0" />
+                              )}
+                            </div>
+                            {item.details.length > 0 && (
+                              <div className="mt-1 flex flex-wrap gap-1">
+                                {item.details.map((det) => (
+                                  <span
+                                    key={det}
+                                    className="inline-block bg-emerald-700 text-white text-xs font-semibold px-2 py-0.5 rounded"
+                                  >
+                                    {det}
+                                  </span>
+                                ))}
+                              </div>
+                            )}
+                            <p className="text-[11px] text-slate-500 mt-1 truncate">
+                              Por: {item.sources.join(' + ')}
+                            </p>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-slate-800 text-base flex items-center gap-2">
+                <Wrench className="w-4 h-4 text-amber-600" />
+                ¿Qué trabajos vas a realizar?
+              </h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setIncEpiId(epiTypes[0]?.id || '');
+                  setShowIncidentModal(true);
+                }}
+                className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1"
+              >
+                <AlertTriangle className="w-3.5 h-3.5" />
+                Falta / Rotura EPI
+              </button>
+            </div>
+
+            <div className="relative">
+              <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-3" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar tarea (ej. radial, soldar, batería, altura, FFP3...)"
+                className="w-full pl-11 pr-10 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={() => setSearch('')}
+                  className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              {categories.map((cat) => (
+                <button
+                  type="button"
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                    selectedCategory === cat
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-white text-slate-600 border border-slate-200'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5">
+              {filteredOperations.map((op) => {
+                const isSelected = selectedOpIds.includes(op.id);
+                const obReqs = op.requirements.filter((r) => r.level === 'OBLIGATORIO');
+                const recReqs = op.requirements.filter((r) => r.level !== 'OBLIGATORIO');
+
+                return (
+                  <button
+                    type="button"
+                    key={op.id}
+                    onClick={() => toggleOperation(op.id)}
+                    className={`p-3.5 rounded-xl border text-left transition flex items-center justify-between gap-3 ${
+                      isSelected
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+                        : 'bg-white text-slate-800 border-slate-200 hover:border-amber-400'
+                    }`}
+                  >
+                    <div className="space-y-2 min-w-0 flex-1">
+                      <div className="font-bold text-sm leading-snug">{op.name}</div>
+
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {obReqs.map((r) => (
+                          <span
+                            key={r.id}
+                            className="inline-flex items-center gap-1 bg-amber-100 text-amber-950 border border-amber-300 px-1.5 py-0.5 rounded-md text-[11px] font-semibold"
+                          >
+                            <EpiIllustration slug={r.epiType.slug} sizeClass="w-5 h-5" />
+                            <span>{r.detail || r.epiType.name}</span>
+                          </span>
+                        ))}
+                        {recReqs.map((r) => (
+                          <span
+                            key={r.id}
+                            className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-950 border border-emerald-300 px-1.5 py-0.5 rounded-md text-[11px] font-medium"
+                          >
+                            <EpiIllustration slug={r.epiType.slug} sizeClass="w-5 h-5" />
+                            <span>Rec: {r.detail || r.epiType.name}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div
+                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 border ${
+                        isSelected
+                          ? 'bg-amber-500 border-amber-500 text-slate-950 font-bold'
+                          : 'border-slate-300'
+                      }`}
+                    >
+                      {isSelected ? '✓' : '+'}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </main>
+      )}
+
+      {activeTab === 'matriz' && (
+        <main className="px-4 pt-4">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="p-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs">
+              <span className="font-bold text-slate-700">
+                Desliza horizontalmente para ver los 11 EPIs
+              </span>
+              <div className="flex gap-2">
+                <span className="px-2 py-0.5 bg-amber-400 text-slate-950 font-bold rounded">
+                  Obligatorio
+                </span>
+                <span className="px-2 py-0.5 bg-emerald-400 text-slate-950 font-bold rounded">
+                  Recomendable
+                </span>
+              </div>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-800 text-white">
+                    <th className="p-2.5 text-left sticky left-0 bg-slate-800 z-10 min-w-[175px] border-r border-slate-700">
+                      Operación
+                    </th>
+                    {epiTypes.map((epi) => (
+                      <th
+                        key={epi.id}
+                        className="p-2 text-center min-w-[100px] border-r border-slate-700 align-bottom"
+                      >
+                        <div className="flex flex-col items-center gap-1">
+                          <EpiIllustration slug={epi.slug} sizeClass="w-9 h-9" />
+                          <span className="text-[10px] leading-tight">{epi.name}</span>
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {operations.map((op) => (
+                    <tr key={op.id} className="border-b border-slate-200">
+                      <td className="p-2.5 font-semibold text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-200">
+                        {op.name}
+                      </td>
+                      {epiTypes.map((epi) => {
+                        const req = op.requirements.find((r) => r.epiTypeId === epi.id);
+                        if (!req) {
+                          return (
+                            <td
+                              key={epi.id}
+                              className="p-2 text-center border-r border-slate-100 bg-slate-50/40"
+                            >
+                              —
+                            </td>
+                          );
+                        }
+                        const isOb = req.level === 'OBLIGATORIO';
+                        return (
+                          <td
+                            key={epi.id}
+                            className={`p-1.5 text-center border-r border-slate-200 font-semibold ${
+                              isOb
+                                ? 'bg-amber-300/80 text-slate-950'
+                                : 'bg-emerald-300/70 text-slate-950'
+                            }`}
+                          >
+                            <div>{isOb ? 'Obligatorio' : 'Recomendable'}</div>
+                            {req.detail && (
+                              <div className="text-[10px] font-normal leading-tight mt-0.5">
+                                {req.detail}
+                              </div>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      )}
+
+      {activeTab === 'admin' && (
+        <main className="px-4 pt-4 space-y-5">
+          {!adminUnlocked ? (
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-sm mx-auto text-center space-y-3">
+              <h2 className="font-bold text-slate-800">Acceso Responsable PRL / Taller</h2>
+              <p className="text-xs text-slate-500">
+                Introduce el PIN para editar la matriz o gestionar reposición de EPIs (por defecto: 1234)
+              </p>
+              <input
+                type="password"
+                value={adminPin}
+                onChange={(e) => setAdminPin(e.target.value)}
+                placeholder="PIN"
+                className="w-full text-center tracking-widest text-lg font-bold border border-slate-300 rounded-xl py-2"
+              />
+              <button
+                type="button"
+                onClick={() => setAdminUnlocked(true)}
+                className="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl"
+              >
+                Entrar
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <h2 className="font-bold text-slate-800 flex items-center gap-2">
+                  <AlertTriangle className="w-5 h-5 text-red-500" />
+                  Avisos de Falta / Deterioro de EPI ({incidents.length})
+                </h2>
+                {incidents.length === 0 ? (
+                  <p className="text-xs text-slate-500">No hay incidencias pendientes.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {incidents.map((inc) => (
+                      <div
+                        key={inc.id}
+                        className="p-3 rounded-xl bg-red-50 border border-red-200 flex items-center justify-between gap-2"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <EpiIllustration slug={inc.epiType.slug} sizeClass="w-9 h-9" />
+                          <div>
+                            <div className="font-bold text-sm text-slate-900">
+                              {inc.epiType.name} — {inc.reason}
+                            </div>
+                            <div className="text-xs text-slate-600">
+                              Mecánico: <strong>{inc.mechanicName}</strong>{' '}
+                              {inc.vanOrZone ? '(' + inc.vanOrZone + ')' : ''}
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleResolveIncident(inc.id)}
+                          className="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0"
+                        >
+                          Repuesto ✓
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <form
+                onSubmit={handleSaveAdminReq}
+                className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3"
+              >
+                <h2 className="font-bold text-slate-800">Modificar Requisito en Matriz</h2>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Operación
+                  </label>
+                  <select
+                    value={editOpId}
+                    onChange={(e) => setEditOpId(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    required
+                  >
+                    <option value="">Selecciona operación...</option>
+                    {operations.map((op) => (
+                      <option key={op.id} value={op.id}>
+                        {op.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">EPI</label>
+                  <select
+                    value={editEpiId}
+                    onChange={(e) => setEditEpiId(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    required
+                  >
+                    <option value="">Selecciona EPI...</option>
+                    {epiTypes.map((epi) => (
+                      <option key={epi.id} value={epi.id}>
+                        {epi.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Nivel</label>
+                    <select
+                      value={editLevel}
+                      onChange={(e) => setEditLevel(e.target.value)}
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    >
+                      <option value="OBLIGATORIO">Obligatorio</option>
+                      <option value="RECOMENDABLE">Recomendable</option>
+                      <option value="NINGUNO">No aplica (Quitar)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Detalle / Matiz
+                    </label>
+                    <input
+                      type="text"
+                      value={editDetail}
+                      onChange={(e) => setEditDetail(e.target.value)}
+                      placeholder="Ej: FFP3, Anti-corte..."
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingAdmin}
+                  className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-xl"
+                >
+                  {savingAdmin ? 'Guardando...' : 'Guardar en Base de Datos'}
+                </button>
+              </form>
+            </>
+          )}
+        </main>
+      )}
+
+      {showIncidentModal && (
+        <div className="fixed inset-0 bg-slate-950/60 z-50 flex items-end sm:items-center justify-center p-4">
+          <form
+            onSubmit={handleSendIncident}
+            className="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-slate-900">Avisar Falta o Rotura de EPI</h3>
+              <button type="button" onClick={() => setShowIncidentModal(false)}>
+                <X className="w-5 h-5 text-slate-400" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Tu nombre *</label>
+              <input
+                type="text"
+                required
+                value={incName}
+                onChange={(e) => setIncName(e.target.value)}
+                placeholder="Ej. Carlos"
+                className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Furgón / Obra / Cliente
+              </label>
+              <input
+                type="text"
+                value={incZone}
+                onChange={(e) => setIncZone(e.target.value)}
+                placeholder="Ej. Furgón 3 / Cliente Tudela"
+                className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                EPI afectado *
+              </label>
+              <select
+                value={incEpiId}
+                onChange={(e) => setIncEpiId(e.target.value)}
+                className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+              >
+                {epiTypes.map((epi) => (
+                  <option key={epi.id} value={epi.id}>
+                    {epi.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Motivo</label>
+              <select
+                value={incReason}
+                onChange={(e) => setIncReason(e.target.value)}
+                className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+              >
+                <option value="Sin stock en furgón">Sin stock en furgón</option>
+                <option value="Deteriorado / Roto">Deteriorado / Roto</option>
+                <option value="Filtro / Caducidad agotada">Filtro / Caducidad agotada</option>
+                <option value="Talla incorrecta">Talla incorrecta</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              disabled={sendingInc}
+              className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl mt-2"
+            >
+              {sendingInc ? 'Enviando...' : 'Enviar Aviso'}
+            </button>
+          </form>
+        </div>
+      )}
+
+      <footer className="text-center text-[11px] text-slate-400 mt-8 px-4">
+        Sincronizado: {lastSync || 'En línea'} · Uso interno prevención de riesgos
+      </footer>
+    </div>
+  );
+}
