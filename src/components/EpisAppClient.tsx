@@ -1,3 +1,15 @@
+¡Perfecto! Ya tenemos el logotipo exacto de **reybesa** (el símbolo de las tres líneas/esquinas gris oscuro a la izquierda seguido de `reybesa` en minúscula y gris oscuro).
+
+He actualizado `src/components/EpisAppClient.tsx` para que en la cabecera salga:
+
+* Ese mismo **logotipo de `reybesa**` (con su emblema de tres trazos en ángulo y la palabra `reybesa`).
+
+
+* Debajo o al lado, el texto **"DEPARTAMENTO DE SEGURIDAD Y SALUD"**.
+
+Pega este código completo en `src/components/EpisAppClient.tsx` en GitHub y haz **Commit changes**:
+
+```tsx
 'use client';
 
 import React, { useState } from 'react';
@@ -257,24 +269,35 @@ const OPERATIVAS: Operativa[] = [
 
 function LogoReybesa() {
   return (
-    <div className="flex items-center gap-2.5 select-none">
-      <div className="w-9 h-9 bg-red-600 rounded-md flex items-center justify-center shadow-sm border border-red-500">
-        <svg viewBox="0 0 32 32" className="w-6 h-6" fill="none">
+    <div className="flex flex-col gap-1 select-none">
+      <div className="bg-white px-3 py-1.5 rounded-md inline-flex items-center gap-1.5 w-fit shadow-xs">
+        <svg viewBox="0 0 28 24" className="w-6 h-5 shrink-0" fill="none">
           <path
-            d="M6 24V8H17C21 8 23 10 23 13C23 15.5 21.5 17 19 17.5L24 24H18.5L14.2 18H10.5V24H6Z"
-            fill="#ffffff"
+            d="M11 3V13H24"
+            stroke="#525252"
+            strokeWidth="2.4"
+            strokeLinecap="square"
           />
-          <rect x="10.5" y="11.5" width="6.5" height="3.2" fill="#dc2626" />
+          <path
+            d="M7 7V17H24"
+            stroke="#525252"
+            strokeWidth="2.4"
+            strokeLinecap="square"
+          />
+          <path
+            d="M3 11V21H24"
+            stroke="#525252"
+            strokeWidth="2.4"
+            strokeLinecap="square"
+          />
         </svg>
-      </div>
-      <div className="leading-none">
-        <span className="font-sans font-black tracking-wider text-xl text-white uppercase block">
-          REYBESA
-        </span>
-        <span className="font-sans text-[10px] font-bold tracking-widest text-red-400 uppercase block mt-0.5">
-          REG-004.03 · EPIS
+        <span className="font-sans font-semibold tracking-tight text-xl leading-none text-[#525252] lowercase">
+          reybesa
         </span>
       </div>
+      <span className="font-sans text-[11px] font-extrabold tracking-wider text-white uppercase leading-tight">
+        DEPARTAMENTO DE SEGURIDAD Y SALUD
+      </span>
     </div>
   );
 }
@@ -398,9 +421,6 @@ export default function EpisAppClient(_props?: {
       <header className="bg-zinc-900 border-b-4 border-red-600 px-4 py-3 shadow-sm">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <LogoReybesa />
-          <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-300">
-            reybesa.com
-          </span>
         </div>
       </header>
 
@@ -481,3 +501,5 @@ export default function EpisAppClient(_props?: {
     </div>
   );
 }
+
+```
