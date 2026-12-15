@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 
 type EpiReq = {
   slug: string;
@@ -28,11 +28,11 @@ const SIMBOLOS_INICIALES: SimboloCatalogo[] = [
   { slug: 'careta', name: 'Careta' },
   { slug: 'casco', name: 'Casco' },
   { slug: 'mascarilla', name: 'Mascarilla' },
-  { slug: 'auditiva', name: 'Protección Auditiva' },
+  { slug: 'auditiva', name: 'Proteccion Auditiva' },
   { slug: 'autoreflectante', name: 'Ropa Autoreflectante' },
   { slug: 'mandil', name: 'Mandil / Chubasquero' },
-  { slug: 'arnes', name: 'Arnés' },
-  { slug: 'termica', name: 'Ropa Térmica' },
+  { slug: 'arnes', name: 'Arnes' },
+  { slug: 'termica', name: 'Ropa Termica' },
 ];
 
 const OPERATIVAS_INICIALES: Operativa[] = [
@@ -43,7 +43,7 @@ const OPERATIVAS_INICIALES: Operativa[] = [
   },
   {
     id: 'puente-grua',
-    name: 'Uso de Puente Grúa',
+    name: 'Uso de Puente Grua',
     epis: [
       { slug: 'calzado', name: 'Calzado Seguridad', level: 'OBLIGATORIO' },
       { slug: 'guantes', name: 'Guantes', level: 'RECOMENDABLE', detail: 'G. Cabritilla' },
@@ -74,10 +74,10 @@ const OPERATIVAS_INICIALES: Operativa[] = [
   },
   {
     id: 'baterias',
-    name: 'Revisión / Manipulación Baterías',
+    name: 'Revision / Manipulacion Baterias',
     epis: [
       { slug: 'calzado', name: 'Calzado Seguridad', level: 'OBLIGATORIO' },
-      { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'G. Anti-Ácido' },
+      { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'G. Anti-Acido' },
       { slug: 'gafas', name: 'Gafas de Seguridad', level: 'OBLIGATORIO' },
     ],
   },
@@ -99,7 +99,7 @@ const OPERATIVAS_INICIALES: Operativa[] = [
       { slug: 'guantes', name: 'Guantes', level: 'RECOMENDABLE', detail: 'Guantes Nitrilo' },
       { slug: 'casco', name: 'Casco', level: 'OBLIGATORIO', detail: 'Casco Barbuquejo' },
       { slug: 'autoreflectante', name: 'Ropa Autoreflectante', level: 'RECOMENDABLE' },
-      { slug: 'arnes', name: 'Arnés', level: 'OBLIGATORIO' },
+      { slug: 'arnes', name: 'Arnes', level: 'OBLIGATORIO' },
     ],
   },
   {
@@ -109,7 +109,7 @@ const OPERATIVAS_INICIALES: Operativa[] = [
       { slug: 'calzado', name: 'Calzado Seguridad', level: 'OBLIGATORIO' },
       { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'Anti-Corte' },
       { slug: 'gafas', name: 'Gafas de Seguridad', level: 'OBLIGATORIO' },
-      { slug: 'auditiva', name: 'Protección Auditiva', level: 'OBLIGATORIO' },
+      { slug: 'auditiva', name: 'Proteccion Auditiva', level: 'OBLIGATORIO' },
       { slug: 'mandil', name: 'Mandil / Chubasquero', level: 'RECOMENDABLE' },
     ],
   },
@@ -125,24 +125,24 @@ const OPERATIVAS_INICIALES: Operativa[] = [
   },
   {
     id: 'soplado',
-    name: 'Operaciones de Soplado de Máquinas',
+    name: 'Operaciones de Soplado de Maquinas',
     epis: [
       { slug: 'calzado', name: 'Calzado Seguridad', level: 'OBLIGATORIO' },
       { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'Guantes Nitrilo' },
       { slug: 'gafas', name: 'Gafas de Seguridad', level: 'OBLIGATORIO' },
       { slug: 'mascarilla', name: 'Mascarilla', level: 'OBLIGATORIO', detail: 'FFP2' },
-      { slug: 'auditiva', name: 'Protección Auditiva', level: 'OBLIGATORIO' },
+      { slug: 'auditiva', name: 'Proteccion Auditiva', level: 'OBLIGATORIO' },
     ],
   },
   {
     id: 'lavado',
-    name: 'Operaciones de Lavado Máquinas',
+    name: 'Operaciones de Lavado Maquinas',
     epis: [
       { slug: 'calzado', name: 'Calzado Seguridad', level: 'OBLIGATORIO', detail: 'Botas de Agua' },
       { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'Guantes Nitrilo' },
       { slug: 'gafas', name: 'Gafas de Seguridad', level: 'OBLIGATORIO' },
       { slug: 'mascarilla', name: 'Mascarilla', level: 'RECOMENDABLE' },
-      { slug: 'auditiva', name: 'Protección Auditiva', level: 'OBLIGATORIO' },
+      { slug: 'auditiva', name: 'Proteccion Auditiva', level: 'OBLIGATORIO' },
       {
         slug: 'mandil',
         name: 'Mandil / Chubasquero',
@@ -153,18 +153,18 @@ const OPERATIVAS_INICIALES: Operativa[] = [
   },
   {
     id: 'lijado',
-    name: 'Operaciones de Lijado de Máquinas',
+    name: 'Operaciones de Lijado de Maquinas',
     epis: [
       { slug: 'calzado', name: 'Calzado Seguridad', level: 'OBLIGATORIO' },
       { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'Guantes Nitrilo' },
       { slug: 'gafas', name: 'Gafas de Seguridad', level: 'OBLIGATORIO' },
       { slug: 'mascarilla', name: 'Mascarilla', level: 'OBLIGATORIO', detail: 'FFP3 Filtro' },
-      { slug: 'auditiva', name: 'Protección Auditiva', level: 'OBLIGATORIO' },
+      { slug: 'auditiva', name: 'Proteccion Auditiva', level: 'OBLIGATORIO' },
     ],
   },
   {
     id: 'pintado-brocha',
-    name: 'Pintado de máquinas a brocha',
+    name: 'Pintado de maquinas a brocha',
     epis: [
       { slug: 'calzado', name: 'Calzado Seguridad', level: 'OBLIGATORIO' },
       { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'Guantes Nitrilo' },
@@ -184,7 +184,7 @@ const OPERATIVAS_INICIALES: Operativa[] = [
   },
   {
     id: 'quimicos',
-    name: 'Productos Químicos con Pictograma (Disolventes)',
+    name: 'Productos Quimicos con Pictograma (Disolventes)',
     epis: [
       { slug: 'calzado', name: 'Calzado Seguridad', level: 'OBLIGATORIO' },
       { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'Guantes Nitrilo' },
@@ -219,21 +219,21 @@ const OPERATIVAS_INICIALES: Operativa[] = [
       { slug: 'calzado', name: 'Calzado Seguridad', level: 'OBLIGATORIO' },
       { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'Anti-Corte' },
       { slug: 'gafas', name: 'Gafas de Seguridad', level: 'OBLIGATORIO' },
-      { slug: 'auditiva', name: 'Protección Auditiva', level: 'RECOMENDABLE' },
+      { slug: 'auditiva', name: 'Proteccion Auditiva', level: 'RECOMENDABLE' },
     ],
   },
   {
     id: 'camaras',
-    name: 'Trabajos en Cámaras Congeladoras',
+    name: 'Trabajos en Camaras Congeladoras',
     epis: [
       { slug: 'calzado', name: 'Calzado Seguridad', level: 'OBLIGATORIO' },
-      { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'G. Térmico' },
-      { slug: 'termica', name: 'Ropa Térmica', level: 'OBLIGATORIO' },
+      { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'G. Termico' },
+      { slug: 'termica', name: 'Ropa Termica', level: 'OBLIGATORIO' },
     ],
   },
   {
     id: 'cargas-manuales',
-    name: 'Manipulación Manual de Cargas',
+    name: 'Manipulacion Manual de Cargas',
     epis: [
       { slug: 'calzado', name: 'Calzado Seguridad', level: 'OBLIGATORIO' },
       { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'Guante Nylon' },
@@ -257,13 +257,13 @@ const OPERATIVAS_INICIALES: Operativa[] = [
       { slug: 'guantes', name: 'Guantes', level: 'OBLIGATORIO', detail: 'Guante Nitrilo' },
       { slug: 'gafas', name: 'Gafas de Seguridad', level: 'OBLIGATORIO' },
       { slug: 'careta', name: 'Careta', level: 'RECOMENDABLE' },
-      { slug: 'auditiva', name: 'Protección Auditiva', level: 'RECOMENDABLE' },
+      { slug: 'auditiva', name: 'Proteccion Auditiva', level: 'RECOMENDABLE' },
     ],
   },
 ];
 
-const STORAGE_OPS_KEY = 'reybesa_epis_ops_v2';
-const STORAGE_SIMBOLOS_KEY = 'reybesa_epis_simbolos_v2';
+const STORAGE_OPS_KEY = 'reybesa_epis_ops_v3';
+const STORAGE_SIMBOLOS_KEY = 'reybesa_epis_simbolos_v3';
 
 function LogoReybesa() {
   return (
@@ -301,7 +301,10 @@ function DibujoEpi({ slug, customImageUrl }: { slug: string; customImageUrl?: st
       return (
         <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none">
           <circle cx="32" cy="32" r="29" fill="#18181b" stroke="#dc2626" strokeWidth="3" />
-          <path d="M14 40H50V46H14V40ZM17 40L21 24H31L36 33H47C49 33 50 35 50 40H17Z" fill="#ffffff" />
+          <path
+            d="M14 40H50V46H14V40ZM17 40L21 24H31L36 33H47C49 33 50 35 50 40H17Z"
+            fill="#ffffff"
+          />
           <path d="M20 40H37V44H20V40Z" fill="#dc2626" />
         </svg>
       );
@@ -321,8 +324,28 @@ function DibujoEpi({ slug, customImageUrl }: { slug: string; customImageUrl?: st
         <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none">
           <circle cx="32" cy="32" r="29" fill="#18181b" stroke="#dc2626" strokeWidth="3" />
           <path d="M11 27H53" stroke="#ffffff" strokeWidth="3" strokeLinecap="round" />
-          <rect x="13" y="24" width="16" height="13" rx="4" fill="#ef4444" fillOpacity="0.25" stroke="#ffffff" strokeWidth="2.8" />
-          <rect x="35" y="24" width="16" height="13" rx="4" fill="#ef4444" fillOpacity="0.25" stroke="#ffffff" strokeWidth="2.8" />
+          <rect
+            x="13"
+            y="24"
+            width="16"
+            height="13"
+            rx="4"
+            fill="#ef4444"
+            fillOpacity="0.25"
+            stroke="#ffffff"
+            strokeWidth="2.8"
+          />
+          <rect
+            x="35"
+            y="24"
+            width="16"
+            height="13"
+            rx="4"
+            fill="#ef4444"
+            fillOpacity="0.25"
+            stroke="#ffffff"
+            strokeWidth="2.8"
+          />
           <path d="M29 29H35" stroke="#dc2626" strokeWidth="3" />
         </svg>
       );
@@ -331,8 +354,23 @@ function DibujoEpi({ slug, customImageUrl }: { slug: string; customImageUrl?: st
         <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none">
           <circle cx="32" cy="32" r="29" fill="#18181b" stroke="#dc2626" strokeWidth="3" />
           <path d="M20 16C20 14 44 14 44 16V23H20V16Z" fill="#dc2626" />
-          <path d="M20 23H44V34C44 43 37.5 48 32 50C26.5 48 20 43 20 34V23Z" fill="#e4e4e7" fillOpacity="0.25" stroke="#ffffff" strokeWidth="2.6" />
-          <rect x="26" y="29" width="12" height="6" rx="1.5" fill="#18181b" stroke="#dc2626" strokeWidth="2" />
+          <path
+            d="M20 23H44V34C44 43 37.5 48 32 50C26.5 48 20 43 20 34V23Z"
+            fill="#e4e4e7"
+            fillOpacity="0.25"
+            stroke="#ffffff"
+            strokeWidth="2.6"
+          />
+          <rect
+            x="26"
+            y="29"
+            width="12"
+            height="6"
+            rx="1.5"
+            fill="#18181b"
+            stroke="#dc2626"
+            strokeWidth="2"
+          />
         </svg>
       );
     case 'casco':
@@ -348,7 +386,10 @@ function DibujoEpi({ slug, customImageUrl }: { slug: string; customImageUrl?: st
       return (
         <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none">
           <circle cx="32" cy="32" r="29" fill="#18181b" stroke="#dc2626" strokeWidth="3" />
-          <path d="M18 25C18 21 46 21 46 25L44 40C43.5 43.5 38.5 46 32 46C25.5 46 20.5 43.5 20 40L18 25Z" fill="#ffffff" />
+          <path
+            d="M18 25C18 21 46 21 46 25L44 40C43.5 43.5 38.5 46 32 46C25.5 46 20.5 43.5 20 40L18 25Z"
+            fill="#ffffff"
+          />
           <circle cx="32" cy="35" r="5.5" fill="#dc2626" />
         </svg>
       );
@@ -356,7 +397,12 @@ function DibujoEpi({ slug, customImageUrl }: { slug: string; customImageUrl?: st
       return (
         <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none">
           <circle cx="32" cy="32" r="29" fill="#18181b" stroke="#dc2626" strokeWidth="3" />
-          <path d="M18 34V29C18 21 24.2 15 32 15C39.8 15 46 21 46 29V34" stroke="#ffffff" strokeWidth="3.5" strokeLinecap="round" />
+          <path
+            d="M18 34V29C18 21 24.2 15 32 15C39.8 15 46 21 46 29V34"
+            stroke="#ffffff"
+            strokeWidth="3.5"
+            strokeLinecap="round"
+          />
           <rect x="14" y="28" width="8.5" height="16" rx="4" fill="#dc2626" />
           <rect x="41.5" y="28" width="8.5" height="16" rx="4" fill="#dc2626" />
         </svg>
@@ -365,7 +411,10 @@ function DibujoEpi({ slug, customImageUrl }: { slug: string; customImageUrl?: st
       return (
         <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none">
           <circle cx="32" cy="32" r="29" fill="#18181b" stroke="#dc2626" strokeWidth="3" />
-          <path d="M23 17H41L51 24L46 32L41 29V47H23V29L18 32L13 24L23 17Z" fill="#dc2626" />
+          <path
+            d="M23 17H41L51 24L46 32L41 29V47H23V29L18 32L13 24L23 17Z"
+            fill="#dc2626"
+          />
           <path d="M23 35H41V40H23V35Z" fill="#ffffff" />
         </svg>
       );
@@ -390,8 +439,18 @@ function DibujoEpi({ slug, customImageUrl }: { slug: string; customImageUrl?: st
       return (
         <svg viewBox="0 0 64 64" className="w-16 h-16" fill="none">
           <circle cx="32" cy="32" r="29" fill="#18181b" stroke="#dc2626" strokeWidth="3" />
-          <path d="M22 17H42L51 24L46 32L42 29V48H22V29L18 32L13 24L22 17Z" fill="#52525b" stroke="#ffffff" strokeWidth="1.6" />
-          <path d="M32 20V44M24 28L40 36M40 28L24 36" stroke="#ffffff" strokeWidth="2.2" strokeLinecap="round" />
+          <path
+            d="M22 17H42L51 24L46 32L42 29V48H22V29L18 32L13 24L22 17Z"
+            fill="#52525b"
+            stroke="#ffffff"
+            strokeWidth="1.6"
+          />
+          <path
+            d="M32 20V44M24 28L40 36M40 28L24 36"
+            stroke="#ffffff"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+          />
         </svg>
       );
     default:
@@ -405,20 +464,15 @@ function DibujoEpi({ slug, customImageUrl }: { slug: string; customImageUrl?: st
   }
 }
 
-export default function EpisAppClient(_props?: {
-  initialMeta?: unknown;
-  initialEpiTypes?: unknown;
-  initialOperations?: unknown;
-  initialIncidents?: unknown;
-}) {
+export default function EpisAppClient() {
   const [modo, setModo] = useState<'consulta' | 'actualizar'>('consulta');
   const [operativas, setOperativas] = useState<Operativa[]>(OPERATIVAS_INICIALES);
   const [simbolos, setSimbolos] = useState<SimboloCatalogo[]>(SIMBOLOS_INICIALES);
   const [selectedId, setSelectedId] = useState<string>('radial');
 
   const [fotoMatrizUrl, setFotoMatrizUrl] = useState<string>('');
-  const [nuevaOpNombre, setNuevaOpNombre] = useState('');
-  const [nuevoSimboloNombre, setNuevoSimboloNombre] = useState('');
+  const [nuevaOpNombre, setNuevaOpNombre] = useState<string>('');
+  const [nuevoSimboloNombre, setNuevoSimboloNombre] = useState<string>('');
   const [nuevoSimboloImg, setNuevoSimboloImg] = useState<string>('');
 
   const [opEditId, setOpEditId] = useState<string>('radial');
@@ -430,7 +484,7 @@ export default function EpisAppClient(_props?: {
     try {
       const savedOps = localStorage.getItem(STORAGE_OPS_KEY);
       if (savedOps) {
-        const parsedOps = JSON.parse(savedOps);
+        const parsedOps = JSON.parse(savedOps) as Operativa[];
         if (Array.isArray(parsedOps) && parsedOps.length > 0) {
           setOperativas(parsedOps);
           setSelectedId(parsedOps[0].id);
@@ -439,14 +493,14 @@ export default function EpisAppClient(_props?: {
       }
       const savedSimbolos = localStorage.getItem(STORAGE_SIMBOLOS_KEY);
       if (savedSimbolos) {
-        const parsedSimbolos = JSON.parse(savedSimbolos);
+        const parsedSimbolos = JSON.parse(savedSimbolos) as SimboloCatalogo[];
         if (Array.isArray(parsedSimbolos) && parsedSimbolos.length > 0) {
           setSimbolos(parsedSimbolos);
           setEpiEditSlug(parsedSimbolos[0].slug);
         }
       }
     } catch {
-      // Ignorar errores de acceso a localStorage
+      // Sin accion
     }
   }, []);
 
@@ -457,7 +511,7 @@ export default function EpisAppClient(_props?: {
       localStorage.setItem(STORAGE_OPS_KEY, JSON.stringify(nextOps));
       localStorage.setItem(STORAGE_SIMBOLOS_KEY, JSON.stringify(nextSimbolos));
     } catch {
-      // Ignorar errores de almacenamiento
+      // Sin accion
     }
   };
 
@@ -575,8 +629,10 @@ export default function EpisAppClient(_props?: {
     ? operativaActual.epis.filter((e) => e.level === 'RECOMENDABLE')
     : [];
 
-  const getCustomImg = (slug: string) =>
-    simbolos.find((s) => s.slug === slug)?.customImageUrl;
+  const getCustomImg = (slug: string) => {
+    const found = simbolos.find((s) => s.slug === slug);
+    return found ? found.customImageUrl : undefined;
+  };
 
   return (
     <div className="min-h-screen bg-zinc-100 font-sans text-zinc-900">
@@ -631,17 +687,17 @@ export default function EpisAppClient(_props?: {
                     <span className="mt-2 font-extrabold text-sm text-zinc-900 leading-tight">
                       {epi.name}
                     </span>
-                    {epi.detail && (
+                    {epi.detail ? (
                       <span className="mt-1.5 bg-zinc-900 text-white text-xs font-bold px-2.5 py-0.5 rounded-sm uppercase tracking-wide">
                         {epi.detail}
                       </span>
-                    )}
+                    ) : null}
                   </div>
                 ))}
               </div>
             </div>
 
-            {recomendables.length > 0 && (
+            {recomendables.length > 0 ? (
               <div>
                 <div className="text-xs font-extrabold uppercase tracking-wider text-zinc-900 bg-zinc-200 px-3 py-1.5 rounded-md mb-3">
                   Recomendable
@@ -656,5 +712,199 @@ export default function EpisAppClient(_props?: {
                       <span className="mt-2 font-bold text-sm text-zinc-900 leading-tight">
                         {epi.name}
                       </span>
-                      {epi.detail && (
-                        <span className="mt-1.5 bg-zinc-800 text-white text-xs font-semibold px-2
+                      {epi.detail ? (
+                        <span className="mt-1.5 bg-zinc-800 text-white text-xs font-semibold px-2.5 py-0.5 rounded-sm">
+                          {epi.detail}
+                        </span>
+                      ) : null}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : (
+        <div className="max-w-md mx-auto p-4 space-y-4">
+          <div className="bg-white p-4 rounded-xl shadow-xs border border-zinc-200 space-y-3">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-red-600">
+              1. Subir foto de la matriz
+            </h2>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleFotoMatrizChange}
+              className="block w-full text-xs text-zinc-700 file:mr-3 file:py-2 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-zinc-900 file:text-white hover:file:bg-zinc-800"
+            />
+            {fotoMatrizUrl ? (
+              <div className="border border-zinc-300 rounded-lg overflow-hidden bg-zinc-50">
+                <img
+                  src={fotoMatrizUrl}
+                  alt="Foto de la matriz"
+                  className="w-full max-h-64 object-contain"
+                />
+              </div>
+            ) : null}
+          </div>
+
+          <div className="bg-white p-4 rounded-xl shadow-xs border border-zinc-200 space-y-3">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-red-600">
+              2. Anadir o quitar operaciones
+            </h2>
+            <form onSubmit={handleAgregarOperativa} className="flex gap-2">
+              <input
+                type="text"
+                value={nuevaOpNombre}
+                onChange={(e) => setNuevaOpNombre(e.target.value)}
+                placeholder="Nombre nueva operacion..."
+                className="flex-1 bg-zinc-50 border border-zinc-300 rounded-lg px-3 py-2 text-sm font-medium"
+              />
+              <button
+                type="submit"
+                className="bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold uppercase px-3.5 py-2 rounded-lg shrink-0"
+              >
+                Anadir
+              </button>
+            </form>
+
+            <div className="max-h-48 overflow-y-auto divide-y divide-zinc-100 border border-zinc-200 rounded-lg">
+              {operativas.map((op) => (
+                <div key={op.id} className="flex items-center justify-between px-3 py-2 text-xs">
+                  <span className="font-semibold text-zinc-800 truncate pr-2">{op.name}</span>
+                  <button
+                    type="button"
+                    onClick={() => handleQuitarOperativa(op.id)}
+                    className="text-red-600 font-bold hover:underline shrink-0"
+                  >
+                    Quitar
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="bg-white p-4 rounded-xl shadow-xs border border-zinc-200 space-y-3">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-red-600">
+              3. Anadir nuevo simbolo
+            </h2>
+            <form onSubmit={handleCrearSimbolo} className="space-y-2.5">
+              <input
+                type="text"
+                value={nuevoSimboloNombre}
+                onChange={(e) => setNuevoSimboloNombre(e.target.value)}
+                placeholder="Nombre del simbolo (ej. Pantalla facial...)"
+                className="w-full bg-zinc-50 border border-zinc-300 rounded-lg px-3 py-2 text-sm font-medium"
+              />
+              <div className="flex items-center gap-3">
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleNuevoSimboloImg}
+                  className="block w-full text-xs text-zinc-700 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-md file:border-0 file:text-xs file:font-bold file:bg-zinc-200 file:text-zinc-900"
+                />
+                {nuevoSimboloImg ? (
+                  <img
+                    src={nuevoSimboloImg}
+                    alt="Vista simbolo"
+                    className="w-10 h-10 rounded-full object-cover border border-zinc-300 shrink-0"
+                  />
+                ) : null}
+              </div>
+              <button
+                type="submit"
+                className="w-full bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-extrabold uppercase py-2.5 rounded-lg"
+              >
+                Guardar simbolo
+              </button>
+            </form>
+          </div>
+
+          <div className="bg-white p-4 rounded-xl shadow-xs border border-zinc-200 space-y-3">
+            <h2 className="text-xs font-extrabold uppercase tracking-wider text-red-600">
+              4. Simbolos de cada operativa
+            </h2>
+            <form onSubmit={handleAsignarEpiAOperativa} className="space-y-2.5">
+              <select
+                value={opEditId}
+                onChange={(e) => setOpEditId(e.target.value)}
+                className="w-full bg-zinc-50 border border-zinc-300 rounded-lg p-2.5 text-sm font-bold"
+              >
+                {operativas.map((op) => (
+                  <option key={op.id} value={op.id}>
+                    {op.name}
+                  </option>
+                ))}
+              </select>
+
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  value={epiEditSlug}
+                  onChange={(e) => setEpiEditSlug(e.target.value)}
+                  className="bg-zinc-50 border border-zinc-300 rounded-lg p-2 text-xs font-bold"
+                >
+                  {simbolos.map((s) => (
+                    <option key={s.slug} value={s.slug}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={epiEditLevel}
+                  onChange={(e) =>
+                    setEpiEditLevel(e.target.value as 'OBLIGATORIO' | 'RECOMENDABLE')
+                  }
+                  className="bg-zinc-50 border border-zinc-300 rounded-lg p-2 text-xs font-bold"
+                >
+                  <option value="OBLIGATORIO">Obligatorio</option>
+                  <option value="RECOMENDABLE">Recomendable</option>
+                </select>
+              </div>
+
+              <input
+                type="text"
+                value={epiEditDetail}
+                onChange={(e) => setEpiEditDetail(e.target.value)}
+                placeholder="Detalle opcional (ej. Anti-Corte, FFP3...)"
+                className="w-full bg-zinc-50 border border-zinc-300 rounded-lg px-3 py-2 text-xs font-medium"
+              />
+
+              <button
+                type="submit"
+                className="w-full bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold uppercase py-2.5 rounded-lg"
+              >
+                Asignar simbolo a operativa
+              </button>
+            </form>
+
+            {operativaEditando ? (
+              <div className="pt-2 space-y-1.5">
+                <p className="text-[11px] font-bold uppercase text-zinc-500">
+                  Simbolos actuales de esta operativa:
+                </p>
+                {operativaEditando.epis.map((item) => (
+                  <div
+                    key={item.slug}
+                    className="flex items-center justify-between bg-zinc-50 border border-zinc-200 rounded-lg px-3 py-1.5 text-xs"
+                  >
+                    <span>
+                      <strong>{item.name}</strong> ({item.level})
+                      {item.detail ? ` · ${item.detail}` : ''}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleQuitarEpiDeOperativa(opEditId, item.slug)}
+                      className="text-red-600 font-bold hover:underline"
+                    >
+                      Quitar
+                    </button>
+                  </div>
+                ))}
+              </div>
+            ) : null}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
