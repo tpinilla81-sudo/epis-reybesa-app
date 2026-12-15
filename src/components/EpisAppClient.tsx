@@ -707,3 +707,430 @@ export default function EpisAppClient({
               )}
             </div>
           </section>
+
+          {/* Selector de tareas con miniaturas de los EPIs implicados */}
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-slate-800 text-base flex items-center gap-2">
+                <Wrench className="w-4 h-4 text-amber-600" />
+                ¿Qué trabajos vas a realizar?
+              </h3>
+              <button
+                onClick={() => {
+                  setIncEpiId(epiTypes[0]?.id || '');
+                  setShowIncidentModal(true);
+                }}
+                className="text-xs font-semibold text-red-600 bg-red-50 border border-red-200 px-2.5 py-1.5 rounded-lg flex items-center gap-1"
+              >
+                <AlertTriangle className="w-3.5 h-3.5" />
+                Falta / Rotura EPI
+              </button>
+            </div>
+
+            <div className="relative">
+              <Search className="w-5 h-5 text-slate-400 absolute left-3.5 top-3" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar tarea (ej. radial, soldar, batería, altura, FFP3...)"
+                className="w-full pl-11 pr-10 py-2.5 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+              />
+              {search && (
+                <button
+                  onClick={() => setSearch('')}
+                  className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex gap-1.5 overflow-x-auto pb-1">
+              {categories.map((cat) => (
+                <button
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition ${
+                    selectedCategory === cat
+                      ? 'bg-slate-900 text-white'
+                      : 'bg-white text-slate-600 border border-slate-200'
+                  }`}
+                >
+                  {cat}
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5">
+              {filteredOperations.map((op) => {
+                const isSelected = selectedOpIds.includes(op.id);
+                const obReqs = op.requirements.filter((r) => r.level === 'OBLIGATORIO');
+                const recReqs = op.requirements.filter((r) => r.level === 'RECOMENDABLE');
+
+                return (
+                  <button
+                    key={op.id}
+                    onClick={() => toggleOperation(op.id)}
+                    className={`p-3.5 rounded-xl border text-left transition flex items-center justify-between gap-3 ${
+                      isSelected
+                        ? 'bg-slate-900 text-white border-slate-900 shadow-md'
+                        : 'bg-white text-slate-800 border-slate-200 hover:border-amber-400'
+                    }`}
+                  >
+                    <div className="space-y-2 min-w-0 flex-1">
+                      <div className="font-bold text-sm leading-snug">{op.name}</div>
+
+                      {/* Mini dibujos de EPIs de la operación */}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {obReqs.map((r) => (
+                          <span
+                            key={r.id}
+                            title={`${r.epiType.name} (Obligatorio)${r.detail ? ` - ${r.detail}` : ''}`}
+                            className="inline-flex items-center gap-1 bg-amber-100 text-amber-950 border border-amber-300 px-1.5 py-0.5 rounded-md text-[11px] font-semibold"
+                          >
+                            <EpiIllustration slug={r.epiType.slug} className="w-5 h-5" />
+                            <span>{r.detail || r.epiType.name}</span>
+                          </span>
+                        ))}
+                        {recReqs.map((r) => (
+                          <span
+                            key={r.id}
+                            title={`${r.epiType.name} (Recomendable)${r.detail ? ` - ${r.detail}` : ''}`}
+                            className="inline-flex items-center gap-1 bg-emerald-100 text-emerald-950 border border-emerald-300 px-1.5 py-0.5 rounded-md text-[11px] font-medium"
+                          >
+                            <EpiIllustration slug={r.epiType.slug} className="w-5 h-5" />
+                            <span>Rec: {r.detail || r.epiType.name}</span>
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div
+                      className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 border ${
+                        isSelected
+                          ? 'bg-amber-500 border-amber-500 text-slate-950 font-bold'
+                          : 'border-slate-300'
+                      }`}
+                    >
+                      {isSelected ? '✓' : '+'}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        </main>
+      )}
+
+      {activeTab === 'matriz' && (
+        <main className="px-4 pt-4">
+          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div className="p-3 bg-slate-100 border-b border-slate-200 flex items-center justify-between text-xs">
+              <span className="font-bold text-slate-700">
+                Desliza horizontalmente para ver los 11 EPIs
+              </span>
+              <div className="flex gap-2">
+                <span className="px-2 py-0.5 bg-amber-400 text-slate-950 font-bold rounded">
+                  Obligatorio
+                </span>
+                <span className="px-2 py-0.5 bg-emerald-400 text-slate-950 font-bold rounded">
+                  Recomendable
+                </span>
+              </div>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs border-collapse">
+                <thead>
+                  <tr className="bg-slate-800 text-white">
+                    <th className="p-2.5 text-left sticky left-0 bg-slate-800 z-10 min-w-[175px] border-r border-slate-700">
+                      Operación
+                    </th>
+                    {epiTypes.map((epi) => (
+                      <th
+                        key={epi.id}
+                        className="p-2 text-center min-w-[100px] border-r border-slate-700 align-bottom"
+                      >
+                        <div className="flex flex-col items-center gap-1">
+                          <EpiIllustration slug={epi.slug} className="w-9 h-9" />
+                          <span className="text-[10px] leading-tight">{epi.name}</span>
+                        </div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {operations.map((op) => (
+                    <tr key={op.id} className="border-b border-slate-200">
+                      <td className="p-2.5 font-semibold text-slate-800 sticky left-0 bg-white z-10 border-r border-slate-200">
+                        {op.name}
+                      </td>
+                      {epiTypes.map((epi) => {
+                        const req = op.requirements.find((r) => r.epiTypeId === epi.id);
+                        if (!req) {
+                          return (
+                            <td
+                              key={epi.id}
+                              className="p-2 text-center border-r border-slate-100 bg-slate-50/40"
+                            >
+                              —
+                            </td>
+                          );
+                        }
+                        const isOb = req.level === 'OBLIGATORIO';
+                        return (
+                          <td
+                            key={epi.id}
+                            className={`p-1.5 text-center border-r border-slate-200 font-semibold ${
+                              isOb
+                                ? 'bg-amber-300/80 text-slate-950'
+                                : 'bg-emerald-300/70 text-slate-950'
+                            }`}
+                          >
+                            <div>{isOb ? 'Obligatorio' : 'Recomendable'}</div>
+                            {req.detail && (
+                              <div className="text-[10px] font-normal leading-tight mt-0.5">
+                                {req.detail}
+                              </div>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </main>
+      )}
+
+      {activeTab === 'admin' && (
+        <main className="px-4 pt-4 space-y-5">
+          {!adminUnlocked ? (
+            <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm max-w-sm mx-auto text-center space-y-3">
+              <h2 className="font-bold text-slate-800">Acceso Responsable PRL / Taller</h2>
+              <p className="text-xs text-slate-500">
+                Introduce el PIN para editar la matriz o gestionar reposición de EPIs (por defecto: 1234)
+              </p>
+              <input
+                type="password"
+                value={adminPin}
+                onChange={(e) => setAdminPin(e.target.value)}
+                placeholder="PIN"
+                className="w-full text-center tracking-widest text-lg font-bold border border-slate-300 rounded-xl py-2"
+              />
+              <button
+                onClick={() => setAdminUnlocked(true)}
+                className="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl"
+              >
+                Entrar
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                <h2 className="font-bold text-slate-800 flex items-center gap-2">
+                  <AlertTriangle className="w-5 h-5 text-red-500" />
+                  Avisos de Falta / Deterioro de EPI ({incidents.length})
+                </h2>
+                {incidents.length === 0 ? (
+                  <p className="text-xs text-slate-500">No hay incidencias pendientes.</p>
+                ) : (
+                  <div className="space-y-2">
+                    {incidents.map((inc) => (
+                      <div
+                        key={inc.id}
+                        className="p-3 rounded-xl bg-red-50 border border-red-200 flex items-center justify-between gap-2"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <EpiIllustration slug={inc.epiType.slug} className="w-9 h-9 shrink-0" />
+                          <div>
+                            <div className="font-bold text-sm text-slate-900">
+                              {inc.epiType.name} — {inc.reason}
+                            </div>
+                            <div className="text-xs text-slate-600">
+                              Mecánico: <strong>{inc.mechanicName}</strong>{' '}
+                              {inc.vanOrZone && `(${inc.vanOrZone})`}
+                            </div>
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => handleResolveIncident(inc.id)}
+                          className="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg shrink-0"
+                        >
+                          Repuesto ✓
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <form
+                onSubmit={handleSaveAdminReq}
+                className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3"
+              >
+                <h2 className="font-bold text-slate-800">Modificar Requisito en Matriz</h2>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">
+                    Operación
+                  </label>
+                  <select
+                    value={editOpId}
+                    onChange={(e) => setEditOpId(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    required
+                  >
+                    <option value="">Selecciona operación...</option>
+                    {operations.map((op) => (
+                      <option key={op.id} value={op.id}>
+                        {op.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-slate-600 mb-1">EPI</label>
+                  <select
+                    value={editEpiId}
+                    onChange={(e) => setEditEpiId(e.target.value)}
+                    className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    required
+                  >
+                    <option value="">Selecciona EPI...</option>
+                    {epiTypes.map((epi) => (
+                      <option key={epi.id} value={epi.id}>
+                        {epi.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">Nivel</label>
+                    <select
+                      value={editLevel}
+                      onChange={(e) => setEditLevel(e.target.value as any)}
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    >
+                      <option value="OBLIGATORIO">Obligatorio</option>
+                      <option value="RECOMENDABLE">Recomendable</option>
+                      <option value="NINGUNO">No aplica (Quitar)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-600 mb-1">
+                      Detalle / Matiz
+                    </label>
+                    <input
+                      type="text"
+                      value={editDetail}
+                      onChange={(e) => setEditDetail(e.target.value)}
+                      placeholder="Ej: FFP3, Anti-corte..."
+                      className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={savingAdmin}
+                  className="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold py-2.5 rounded-xl"
+                >
+                  {savingAdmin ? 'Guardando...' : 'Guardar en Base de Datos'}
+                </button>
+              </form>
+            </>
+          )}
+        </main>
+      )}
+
+      {showIncidentModal && (
+        <div className="fixed inset-0 bg-slate-950/60 z-50 flex items-end sm:items-center justify-center p-4">
+          <form
+            onSubmit={handleSendIncident}
+            className="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-slate-900">Avisar Falta o Rotura de EPI</h3>
+              <button type="button" onClick={() => setShowIncidentModal(false)}>
+                <X className="w-5 h-5 text-slate-400" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Tu nombre *</label>
+              <input
+                type="text"
+                required
+                value={incName}
+                onChange={(e) => setIncName(e.target.value)}
+                placeholder="Ej. Carlos"
+                className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Furgón / Obra / Cliente
+              </label>
+              <input
+                type="text"
+                value={incZone}
+                onChange={(e) => setIncZone(e.target.value)}
+                placeholder="Ej. Furgón 3 / Cliente Tudela"
+                className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                EPI afectado *
+              </label>
+              <select
+                value={incEpiId}
+                onChange={(e) => setIncEpiId(e.target.value)}
+                className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+              >
+                {epiTypes.map((epi) => (
+                  <option key={epi.id} value={epi.id}>
+                    {epi.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Motivo</label>
+              <select
+                value={incReason}
+                onChange={(e) => setIncReason(e.target.value)}
+                className="w-full border border-slate-300 rounded-xl p-2.5 text-sm"
+              >
+                <option value="Sin stock en furgón">Sin stock en furgón</option>
+                <option value="Deteriorado / Roto">Deteriorado / Roto</option>
+                <option value="Filtro / Caducidad agotada">Filtro / Caducidad agotada</option>
+                <option value="Talla incorrecta">Talla incorrecta</option>
+              </select>
+            </div>
+
+            <button
+              type="submit"
+              disabled={sendingInc}
+              className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-xl mt-2"
+            >
+              {sendingInc ? 'Enviando...' : 'Enviar Aviso'}
+            </button>
+          </form>
+        </div>
+      )}
+
+      <footer className="text-center text-[11px] text-slate-400 mt-8 px-4">
+        Sincronizado: {lastSync || 'En línea'} · Uso interno prevención de riesgos
+      </footer>
+    </div>
+  );
+}
