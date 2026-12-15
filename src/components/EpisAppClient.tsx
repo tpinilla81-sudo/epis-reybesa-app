@@ -269,19 +269,22 @@ const OPERATIVAS_INICIALES: Operativa[] = [
   },
 ];
 
-const STORAGE_OPS_KEY = 'reybesa_epis_ops_v4';
-const STORAGE_SIMBOLOS_KEY = 'reybesa_epis_simbolos_v4';
+const STORAGE_OPS_KEY = 'reybesa_epis_ops_v5';
+const STORAGE_SIMBOLOS_KEY = 'reybesa_epis_simbolos_v5';
 
 function LogoReybesa() {
   return (
     <div className="flex flex-col gap-1 select-none">
       <div className="bg-white px-3 py-1.5 rounded-md inline-flex items-center gap-1.5 w-fit shadow-xs">
-        <svg viewBox="0 0 28 24" className="w-6 h-5 shrink-0" fill="none">
-          <path d="M11 3V13H24" stroke="#525252" strokeWidth="2.4" strokeLinecap="square" />
-          <path d="M7 7V17H24" stroke="#525252" strokeWidth="2.4" strokeLinecap="square" />
-          <path d="M3 11V21H24" stroke="#525252" strokeWidth="2.4" strokeLinecap="square" />
+        <svg viewBox="0 0 32 32" className="w-6 h-6 shrink-0" fill="none">
+          {/* Escuadra interior */}
+          <path d="M15 4V17H28" stroke="#525252" strokeWidth="2.6" strokeLinecap="square" />
+          {/* Escuadra media */}
+          <path d="M10 9V22H28" stroke="#525252" strokeWidth="2.6" strokeLinecap="square" />
+          {/* Escuadra exterior */}
+          <path d="M5 14V27H28" stroke="#525252" strokeWidth="2.6" strokeLinecap="square" />
         </svg>
-        <span className="font-sans font-semibold tracking-tight text-xl leading-none text-[#525252] lowercase">
+        <span className="font-sans font-medium tracking-tight text-xl leading-none text-[#525252] lowercase">
           reybesa
         </span>
       </div>
