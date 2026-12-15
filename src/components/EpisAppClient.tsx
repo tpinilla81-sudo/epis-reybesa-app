@@ -260,7 +260,10 @@ function LogoReybesa() {
     <div className="flex items-center gap-2.5 select-none">
       <div className="w-9 h-9 bg-red-600 rounded-md flex items-center justify-center shadow-sm border border-red-500">
         <svg viewBox="0 0 32 32" className="w-6 h-6" fill="none">
-          <path d="M6 24V8H17C21 8 23 10 23 13C23 15.5 21.5 17 19 17.5L24 24H18.5L14.2 18H10.5V24H6Z" fill="#ffffff" />
+          <path
+            d="M6 24V8H17C21 8 23 10 23 13C23 15.5 21.5 17 19 17.5L24 24H18.5L14.2 18H10.5V24H6Z"
+            fill="#ffffff"
+          />
           <rect x="10.5" y="11.5" width="6.5" height="3.2" fill="#dc2626" />
         </svg>
       </div>
@@ -378,7 +381,12 @@ function DibujoEpi({ slug }: { slug: EpiSlug }) {
   }
 }
 
-export default function EpisAppClient() {
+export default function EpisAppClient(_props?: {
+  initialMeta?: unknown;
+  initialEpiTypes?: unknown;
+  initialOperations?: unknown;
+  initialIncidents?: unknown;
+}) {
   const [selectedId, setSelectedId] = useState<string>('radial');
 
   const operativa = OPERATIVAS.find((o) => o.id === selectedId) || OPERATIVAS[0];
@@ -387,7 +395,6 @@ export default function EpisAppClient() {
 
   return (
     <div className="min-h-screen bg-zinc-100 font-sans text-zinc-900">
-      {/* Cabecera estilo corporativo Reybesa */}
       <header className="bg-zinc-900 border-b-4 border-red-600 px-4 py-3 shadow-sm">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <LogoReybesa />
@@ -398,7 +405,6 @@ export default function EpisAppClient() {
       </header>
 
       <div className="max-w-md mx-auto p-4 space-y-4">
-        {/* 1. ELEGIR OPERATIVA */}
         <div className="bg-white p-4 rounded-xl shadow-xs border border-zinc-200">
           <label
             htmlFor="operativa-select"
@@ -420,7 +426,6 @@ export default function EpisAppClient() {
           </select>
         </div>
 
-        {/* 2. LO QUE TE TIENES QUE PONER */}
         <div className="bg-white rounded-xl p-4 shadow-xs border border-zinc-200 space-y-4">
           <div>
             <div className="text-xs font-extrabold uppercase tracking-wider text-white bg-red-600 px-3 py-1.5 rounded-md mb-3">
